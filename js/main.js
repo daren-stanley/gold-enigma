@@ -10,11 +10,11 @@ import { Targets } from './targets.js';
 
 const V = THREE.Vector3, Q = THREE.Quaternion, $ = (id) => document.getElementById(id), RAD = Math.PI / 180;
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), ease = (rate, dt) => 1 - Math.exp(-rate * dt), smooth = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
-export const TUNE = { eye: 9, room: 3.2, free: 35 * RAD, gunYaw: 52 * RAD, gunUp: 42 * RAD, gunDown: -30 * RAD, step: [3.9, 5], run: 1.6, bounce: 0.25, mag: 30, reload: 2.2, start: [52.5, 120, 0] };
+export const TUNE = { eye: 9, room: 3.2, free: 35 * RAD, gunYaw: 52 * RAD, gunUp: 42 * RAD, gunDown: -30 * RAD, step: [3.9, 5], run: 1.6, bounce: 0.25, mag: 30, reload: 2.2, start: [52.5, 120, 0], push: [0.03, 0.1], throw: 0.1, boot: 2.4, fast: 0.35, eject: 1.5 };
 
 // ---- settings, changed on the right-hand screen and remembered
-const ROWS = [['BOUNCE', [0, 5, 10, 15, 20], (v) => v + ' MM'], ['TURN', [0, 1], (v) => (v ? 'SNAP 30' : 'SMOOTH')], ['TURN RATE', [20, 30, 40, 55, 70], (v) => v + ' D/S'], ['WALK', [3, 4, 5, 6, 8, 10, 12], (v) => v + ' M/S'], ['AIM LIFT', [-10, 0, 10, 20, 30], (v) => v + ' DEG']];
-const set = { v: [3, 0, 2, 2, 1], row: 0 }; try { const s = JSON.parse(localStorage.getItem('mechaWalk')); if (s && s.length === ROWS.length && s.every((x, i) => x in ROWS[i][1])) set.v = s; } catch (e) { /* first visit */ }
+const ROWS = [['BOUNCE', [0, 5, 10, 15, 20], (v) => v + ' MM'], ['TURN', [0, 1], (v) => (v ? 'SNAP 30' : 'SMOOTH')], ['TURN RATE', [20, 30, 40, 55, 70], (v) => v + ' D/S'], ['WALK', [3, 4, 5, 6, 8, 10, 12], (v) => v + ' M/S'], ['AIM LIFT', [-10, 0, 10, 20, 30], (v) => v + ' DEG'], ['PUSH WALK', [0, 1], (v) => (v ? 'ON' : 'OFF')]]; // new rows go at the end, so saved choices still fit
+const set = { v: [3, 0, 2, 2, 1, 0], row: 0 }; try { const s = JSON.parse(localStorage.getItem('mechaWalk')); if (Array.isArray(s)) s.forEach((x, i) => { if (ROWS[i] && x in ROWS[i][1]) set.v[i] = x; }); } catch (e) { /* first visit */ }
 const opt = (i) => ROWS[i][1][set.v[i]];
 
 // ---- renderer and scene
@@ -39,16 +39,22 @@ const bvh = (() => { let nv = 0, ni = 0; const L = port.root.children.filter((m)
 const ray = new THREE.Ray(), cast = (o, d) => { ray.origin.copy(o); ray.direction.copy(d); return bvh.raycastFirst(ray, THREE.DoubleSide); };
 
 // ---- cockpit
-const gun = { n: TUNE.mag, max: TUNE.mag, burst: true, load: 0 }, gunTex = K.gunScreen(gun), bodyTex = K.bodyScreen(); let fps = 0;
+const gun = { n: TUNE.mag, max: TUNE.mag, burst: true, load: 0 }, gunTex = K.gunScreen(gun), bodyTex = K.bodyScreen({ kmh: 0, mode: 'HOLD', bar: 0 }), pedTex = K.pedScreen('STANDBY', 'RED LEVER', '#ffc14a'); let fps = 0;
 const setupState = () => ({ fps, row: set.row, rows: ROWS.map(([k, , f], i) => [k, f(opt(i))]) }), setupTex = K.setupScreen(setupState());
 const mapTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 1024; const g = c.getContext('2d'), k = 1024 / 360, T = (p) => [(p[0] + 152) * k, (p[1] + 124) * k]; g.fillStyle = '#061212'; g.fillRect(0, 0, 1024, 1024); g.lineJoin = 'round'; for (const [w, s] of [[21, '#1f8a55'], [17, '#0f4a32']]) { g.lineWidth = w * k; g.strokeStyle = s; g.beginPath(); line.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](...T(p))); g.closePath(); g.stroke(); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.matrixAutoUpdate = false; return t; })();
-const model = K.cockpit({ mid: mapTex, left: gunTex, right: bodyTex, btnL: [0x6fd3ff, 0x6fd3ff], btnR: [0xffc14a, 0xffc14a] }), R0 = model.userData, C = bake(model, -10), ref = (o) => C.map.get(o); pit.add(C.out);
-const sticks = [ref(R0.stickL), ref(R0.stickR)], stickQ = sticks.map((s) => s.quaternion.clone()), gripped = [ref(R0.stickL.userData.glove), ref(R0.stickR.userData.glove)], charm = ref(R0.charm), midScr = ref(R0.mid), rightScr = ref(R0.right);
+const model = K.cockpit({ mid: mapTex, left: gunTex, right: bodyTex, ped: pedTex, btnL: [0x6fd3ff, 0x6fd3ff], btnR: [0xffc14a, 0xffc14a] }), R0 = model.userData, C = bake(model, -10), ref = (o) => C.map.get(o); pit.add(C.out);
+const sticks = [ref(R0.stickL), ref(R0.stickR)], stickQ = sticks.map((s) => s.quaternion.clone()), gripped = [ref(R0.stickL.userData.glove), ref(R0.stickR.userData.glove)], charm = ref(R0.charm), midScr = ref(R0.mid), rightScr = ref(R0.right), leftScr = ref(R0.left), pedScr = ref(R0.ped);
 const free = [-1, 1].map((s) => { const g = new THREE.Group(); g.add(K.glove(s)); const b = bake(g, -10).out; b.visible = false; seat.add(b); return b; });
 // map screen: north turns with the mecha, blips ride on top
-const MAPW = 0.262, MAPH = 0.19, MAPR = 95; // metres of port across half the screen's width
-const blipM = new THREE.MeshBasicMaterial({ color: 0xffffff }), blips = new THREE.InstancedMesh(new THREE.CircleGeometry(0.0042, 4), blipM, 20); blips.frustumCulled = false; blips.renderOrder = -8; blips.position.z = 0.0006; midScr.add(blips);
-{ const g = [{ l: [[0, 9], [6, -7], [0, -3], [-6, -7]], fill: 1, c: 0x7dffae }]; for (const q of [0.33, 0.66]) g.push({ l: arc(MAPW * 500 * q, 0, Math.PI * 2, 48), w: 0.7, c: 0x1f8a55 }); const m = new THREE.Mesh(strokes(g, 0.001), new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide })); const p = m.geometry.attributes.position; for (let i = 0; i < p.count; i++) { p.setX(i, clamp(p.getX(i), -MAPW / 2, MAPW / 2)); p.setY(i, clamp(p.getY(i), -MAPH / 2 + 0.0317, MAPH / 2 + 0.0317)); } m.position.set(0, -0.0317, 0.0004); m.renderOrder = -8; m.frustumCulled = false; midScr.add(m); }
+const MAPW = 0.262, MAPH = 0.19, RANGES = [50, 95, 150]; let MAPR = 95; // metres of port across half the screen's width
+let mapLines; const blipM = new THREE.MeshBasicMaterial({ color: 0xffffff }), blips = new THREE.InstancedMesh(new THREE.CircleGeometry(0.0042, 4), blipM, 20); blips.frustumCulled = false; blips.renderOrder = -8; blips.position.z = 0.0006; midScr.add(blips);
+{ const g = [{ l: [[0, 9], [6, -7], [0, -3], [-6, -7]], fill: 1, c: 0x7dffae }]; for (const q of [0.33, 0.66]) g.push({ l: arc(MAPW * 500 * q, 0, Math.PI * 2, 48), w: 0.7, c: 0x1f8a55 }); const m = new THREE.Mesh(strokes(g, 0.001), new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide })); const p = m.geometry.attributes.position; for (let i = 0; i < p.count; i++) { p.setX(i, clamp(p.getX(i), -MAPW / 2, MAPW / 2)); p.setY(i, clamp(p.getY(i), -MAPH / 2 + 0.0317, MAPH / 2 + 0.0317)); } m.position.set(0, -0.0317, 0.0004); m.renderOrder = -8; m.frustumCulled = false; midScr.add(m); mapLines = m; }
+// amber edge round the screen being looked at
+const screens = [[leftScr, 0.132, 0.165, new V(-0.244, -0.47, -0.73)], [midScr, MAPW, MAPH, new V(0, -0.48, -0.73)], [rightScr, 0.132, 0.165, new V(0.244, -0.47, -0.73)]].map(([o, w, h, p]) => { const a = w / 2 - 0.0015, b = h / 2 - 0.0015, e = new THREE.Mesh(strokes([{ l: [[-a, -b], [a, -b], [a, b], [-a, b]].map((q) => q.map((x) => x * 1000)), close: 1, w: 3, c: 0xffc14a }], 0.001), new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false })); e.position.z = 0.0008; e.renderOrder = -7; e.visible = false; o.add(e); return { o, e, p }; });
+// ---- things to reach for. t: 0 at rest, 1 fully thrown (power lever: 1 is on). at: the handle, in the moving part's own space
+const glowM = new THREE.MeshBasicMaterial({ color: 0xffc14a, transparent: true, opacity: 0.45, depthWrite: false });
+const ctl = [['load', ref(R0.load), [0, 0.098, -0.048], [0.078, 0.044, 0.046], 0.15], ['power', ref(R0.power), [0, 0.078, -0.042], [0.1, 0.038, 0.038], 0.15], ['eject', ref(R0.eject), [0, 0.05, 0], [0.125, 0.04, 0.032], 0.1]].map(([k, o, p, s, r]) => { const glow = new THREE.Mesh(new THREE.BoxGeometry(...s), glowM); glow.position.set(...p); glow.visible = false; glow.renderOrder = -6; o.add(glow); return { k, o, at: new V(...p), r, glow, t: 0, t0: 0, h: -1, was: 0, p: new V(), base: o.position.clone() }; }), lever = Object.fromEntries(ctl.map((c) => [c.k, c]));
+const grab = [null, null], hand = [new V(), new V()], from = [new V(), new V()], homeAt = [new V(), new V()], near = [null, null];
 
 // ---- the machine outside the glass
 const parts = K.mechaParts(), M = {}; for (const k in parts) { M[k] = bake(parts[k], -9).out; hull.add(M[k]); }
@@ -71,10 +77,10 @@ const targets = new Targets(scene), hud = new Hud(targets.crabs.length, targets.
 targets.crabs.forEach((t, i) => blips.setColorAt(i, cc.set(0xff5b45)));  targets.men.forEach((t, i) => blips.setColorAt(targets.crabs.length + i, cc.set(0x6fd3ff)));
 
 // ---- state
-const G = { x: TUNE.start[0], z: TUNE.start[1], yaw: TUNE.start[2], y: 0, vy: 0, vx: 0, vz: 0, rate: 0, phase: 0, side: 1, gait: 0, stride: false, idle: 0, legs: 0, kick: 0, jolt: 0, jv: 0, snapT: 0, t: 0, time: 0, going: false, done: 0, hits: 0, msg: '', sub: '', msgT: 0, bad: 0, reach: 0, glance: false, cool: 0, queue: 0, shotT: 0 };
+const G = { x: TUNE.start[0], z: TUNE.start[1], yaw: TUNE.start[2], y: 0, vy: 0, vx: 0, vz: 0, rate: 0, phase: 0, side: 1, gait: 0, stride: false, idle: 0, legs: 0, kick: 0, jolt: 0, jv: 0, snapT: 0, t: 0, time: 0, going: false, done: 0, hits: 0, msg: '', sub: '', msgT: 0, bad: 0, reach: 0, on: false, live: false, boot: 0, look: -1, ejT: 0, fade: 0, out: false, bodyT: 0, bodyK: '', glance: false, cool: 0, queue: 0, shotT: 0 };
 G.y = map.floor(G.x, G.z);
 // what the pilot is asking for; filled by the headset, or by touch and keys on a flat screen
-const I = { hold: [false, false], walk: [0, 0], turn: 0, yaw: 0, pitch: 0, fire: 0 }; // yaw: left is positive
+const I = { grip: [false, false], amt: 1, hold: [false, false], walk: [0, 0], turn: 0, yaw: 0, pitch: 0, fire: 0 }; // yaw: left is positive
 const aim = { yaw: 0, pitch: 0 }, ptr = new V(0, 0, -1), gunDir = new V(0, 0, -1), eye = new V(), point = new V(), muzzle = new V(); let dist = 60;
 const say = (a, b = '', t = 2, c) => { G.msg = a; G.sub = b; G.msgT = t; G.msgC = c; };
 const pulse = (h, k, ms) => { const s = r.xr.getSession(); if (!s) return; for (const src of s.inputSources) if (h === 2 || src.handedness === (h ? 'right' : 'left')) { const a = src.gamepad?.hapticActuators?.[0]; if (a) a.pulse(k, ms)?.catch?.(() => {}); } };
@@ -87,7 +93,34 @@ const act = {
   row(d) { set.row = (set.row + d + ROWS.length) % ROWS.length; sfx.click(1100); K.setupScreen(setupState(), setupTex); },
   val(d) { const i = set.row; set.v[i] = clamp(set.v[i] + d, 0, ROWS[i][1].length - 1); sfx.click(1300); K.setupScreen(setupState(), setupTex); try { localStorage.setItem('mechaWalk', JSON.stringify(set.v)); } catch (e) { /* private window */ } },
 };
-const press = (k) => { if (G.glance) { if (k === 'Y') act.row(-1); if (k === 'X') act.row(1); if (k === 'B') act.val(1); if (k === 'A') act.val(-1); } else if (act[k]) act[k](); };
+// ---- power, start-up and the way out
+function power(on) { if (G.on === on) return; G.on = on; sfx.power(on); sfx.clunk(); pulse(2, 0.7, 90); if (on) G.jv += 3; else { G.live = G.stride = false; gun.load = 0; G.queue = 0; K.pedScreen('STANDBY', 'RED LEVER', '#ffc14a', pedTex); } }
+function boot(dt) {
+  G.boot = clamp(G.boot + (G.on ? dt : -dt * 6), 0, 3); const live = G.on && G.boot > TUNE.boot; if (live && !G.live) { K.pedScreen('TEST 1', 'READY', undefined, pedTex); K.gunScreen(gun, gunTex); sfx.chime(true); if (G.hits || G.going) say('READY', '', 1.5, 0x7dffae); else say('WALK TEST', '12 CRABS. SPARE THE WORKERS', 4, 0x7dffae); } G.live = live; sfx.pow = Math.min(1, G.boot / 2);
+  const lit = (t0) => { const k = clamp((G.boot - t0) / 0.4, 0, 1); return k > 0 && k < 1 ? k * (Math.sin(G.boot * 90 + t0 * 7) > -0.2 ? 1 : 0.25) : k; };
+  [[leftScr, 0.6], [midScr, 1], [rightScr, 1.4]].forEach(([o, t0]) => o.material.color.setScalar(lit(t0))); blips.visible = mapLines.visible = G.boot > 1.4; hud.world.visible = G.boot > 1.9;
+}
+// ---- levers
+const v1 = new V(), v2 = new V(), mI = new THREE.Matrix4(), CLICK = { load: 0.85, eject: 0.85 };
+const nearest = (h) => { let b = null, d = 9; for (const c of ctl) { const q = c.p.distanceTo(hand[h]); if (c.h < 0 && q < c.r && q < d) { d = q; b = c; } } return b; };
+function release(h) { const c = grab[h]; if (!c) return; grab[h] = null; c.h = -1; sfx.click(400); }
+function levers(dt) {
+  mI.copy(rig.matrixWorld).invert();
+  for (const c of ctl) {
+    if (c.h >= 0) { const d = v1.copy(hand[c.h]).sub(from[c.h]), m = c.k === 'load' ? d.z : c.k === 'power' ? -d.z : (d.z + d.y) * 0.9; c.t = clamp(c.t0 + m / TUNE.throw, 0, 1); } else { const rest = c.k === 'power' && G.on ? 1 : 0; c.t += (rest - c.t) * ease(14, dt); }
+    if (c.k === 'power') { if (c.h >= 0) { if (!G.on && c.t > 0.85) power(true); else if (G.on && c.t < 0.15) power(false); } c.o.rotation.x = (1 - c.t) * 0.9; }
+    else { const past = c.t > CLICK[c.k]; if (c.h >= 0 && past && !c.was) { c.was = 1; pulse(c.h, 0.8, 60); if (c.k === 'load') { sfx.rack(true); if (G.live && (gun.load || gun.n < gun.max)) { gun.load = TUNE.fast; G.quick = true; K.gunScreen(gun, gunTex); } } else sfx.clunk(); } if (c.was && c.t < 0.4) { c.was = 0; if (c.k === 'load') sfx.rack(false); }
+      if (c.k === 'load') c.o.rotation.x = c.t * 1.05; else c.o.position.set(c.base.x, c.base.y + c.t * 0.055, c.base.z); }
+    c.o.updateWorldMatrix(true, false); c.p.copy(c.at).applyMatrix4(c.o.matrixWorld).applyMatrix4(mI); c.glow.visible = near[0] === c || near[1] === c || (c.k === 'power' && !G.on && c.h < 0 && G.t % 1 < 0.5);
+  }
+  const e = lever.eject; if (e.h >= 0 && e.t > 0.85 && !G.out) { const a = Math.floor(G.ejT / 0.3); G.ejT += dt; if (Math.floor(G.ejT / 0.3) > a || G.ejT === dt) { sfx.alarm(); pulse(e.h, 0.6, 60); } if (G.ejT > TUNE.eject) { G.out = true; sfx.blast(); pulse(2, 1, 200); } } else if (!G.out) G.ejT = 0;
+  G.fade = clamp(G.fade + (G.out ? dt / 0.5 : -dt * 2), 0, 1); shade.visible = G.fade > 0; shade.material.opacity = G.fade; if (G.out && G.fade >= 1) leave();
+}
+const shade = new THREE.Mesh(new THREE.SphereGeometry(0.3, 12, 8), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.BackSide, transparent: true, depthTest: false, depthWrite: false })); shade.renderOrder = 99; shade.frustumCulled = false; shade.visible = false; cam.add(shade);
+function home() { targets.reset(); Object.assign(G, { x: TUNE.start[0], z: TUNE.start[1], yaw: TUNE.start[2], vx: 0, vz: 0, vy: 0, rate: 0, hits: 0, time: 0, bad: 0, done: 0, going: false, msg: '', sub: '', msgT: 0, stride: false, ejT: 0, fade: 0, out: false }); G.y = map.floor(G.x, G.z); gun.n = gun.max; gun.load = 0; }
+function leave() { G.out = false; r.xr.getSession()?.end().catch(() => {}); }
+
+const press = (k) => { if (!G.live) return; if (G.look === 1 && (k === 'X' || k === 'Y')) { const i = clamp(RANGES.indexOf(MAPR) + (k === 'Y' ? -1 : 1), 0, 2); MAPR = RANGES[i]; sfx.click(1200); say('MAP ' + MAPR + ' M', '', 1); return; } if (G.glance) { if (k === 'Y') act.row(-1); if (k === 'X') act.row(1); if (k === 'B') act.val(1); if (k === 'A') act.val(-1); } else if (act[k]) act[k](); };
 
 // ---- headset input
 const was = {}, headP = new V(), headQ = new Q(); let needSeat = 0;
@@ -95,20 +128,29 @@ const edge = (k, on) => { const e = on && !was[k]; was[k] = on; return e; };
 function sit() { // put the pilot's eyes at the design point, facing forward
   const p = cam.position, f = new V(0, 0, -1).applyQuaternion(cam.quaternion), h = Math.atan2(-f.x, -f.z); seat.rotation.set(0, -h, 0); seat.position.copy(p).applyAxisAngle(UP, -h).negate(); seat.updateMatrixWorld(true);
 }
-let holdY = 0;
+let holdY = 0, pushing = false;
+function push(ax, ay) { // moving the left hand away from where it took the stick walks too; the thumb wins
+  if (!opt(5)) return; const d = v2.copy(free[0].position).sub(homeAt[0]).applyQuaternion(seat.quaternion), m = Math.hypot(d.x, d.z), k = clamp((m - TUNE.push[0]) / (TUNE.push[1] - TUNE.push[0]), 0, 1), on = m > TUNE.push[0] - (pushing ? 0.008 : 0);
+  if (on !== pushing) { pushing = on; pulse(0, on ? 0.5 : 0.25, 25); } if (Math.hypot(ax, ay) > 0.3 || !k) return; I.walk = [d.x / m, -d.z / m]; I.amt = Math.max(0.2, k);
+}
 function readXR(frame, dt) {
-  const s = r.xr.getSession(), sp = r.xr.getReferenceSpace(); I.fire = 0; I.walk = [0, 0]; I.turn = 0; const seen = [0, 0];
+  const s = r.xr.getSession(), sp = r.xr.getReferenceSpace(); I.fire = 0; I.walk = [0, 0]; I.turn = 0; I.amt = 1; const seen = [0, 0];
   if (needSeat > 0 && frame.getViewerPose(sp)) { if (--needSeat === 0) sit(); }
   for (const src of s.inputSources) { const h = src.handedness === 'left' ? 0 : src.handedness === 'right' ? 1 : -1, gp = src.gamepad; if (h < 0 || !gp) continue;
-    const B = gp.buttons, on = (i) => !!B[i]?.pressed, gr = B[1]?.value || 0; seen[h] = 1; const now = gr > (I.hold[h] ? 0.35 : 0.6); if (now !== I.hold[h]) { I.hold[h] = now; if (now) { sfx.click(500); pulse(h, 0.4, 25); } }
+    const B = gp.buttons, on = (i) => !!B[i]?.pressed, gr = B[1]?.value || 0; seen[h] = 1; const now = gr > (I.grip[h] || grab[h] ? 0.35 : 0.6);
     const rp = frame.getPose(src.targetRaySpace, sp), gpz = src.gripSpace && frame.getPose(src.gripSpace, sp);
     if (rp) { const o = rp.transform.orientation; tq.set(o.x, o.y, o.z, o.w); const p = (gpz || rp).transform.position; free[h].position.set(p.x, p.y, p.z); free[h].quaternion.copy(tq).multiply(tq2.setFromEuler(eu.set(-0.35, 0, 0)));
       if (h) { const d = tmp[4].set(0, 0, -1).applyQuaternion(tq).applyQuaternion(seat.quaternion); I.yaw = Math.atan2(-d.x, -d.z); I.pitch = Math.asin(clamp(d.y, -1, 1)) + opt(4) * RAD; } }
+    // squeeze by a lever takes the lever, anywhere else takes the stick
+    hand[h].copy(free[h].position).applyMatrix4(seat.matrix);
+    if (now && !I.grip[h] && !grab[h]) { const c = nearest(h); if (c) { grab[h] = c; c.h = h; c.t0 = c.t; from[h].copy(hand[h]); } else { I.grip[h] = true; homeAt[h].copy(free[h].position); } sfx.click(500); pulse(h, 0.4, 25); }
+    if (!now) { I.grip[h] = false; release(h); } I.hold[h] = I.grip[h] && G.live;
+    const n = I.grip[h] || grab[h] ? null : nearest(h); if (n && n !== near[h]) pulse(h, 0.25, 20); near[h] = n;
     const ax = gp.axes[2] || 0, ay = gp.axes[3] || 0;
-    if (h === 0) { if (I.hold[0]) I.walk = [ax, -ay]; if (edge('ls', on(3)) && I.hold[0]) act.stride(); if (edge('X', on(4))) press('X'); if (edge('Y', on(5))) press('Y'); const was1 = holdY; holdY = on(5) ? holdY + dt : 0; if (was1 < 1.2 && holdY >= 1.2) { sit(); say('SEAT CENTRED', '', 1.5); sfx.click(600); } }
+    if (h === 0) { if (I.hold[0]) { I.walk = [ax, -ay]; push(ax, ay); } if (edge('ls', on(3)) && I.hold[0]) act.stride(); if (edge('X', on(4))) press('X'); if (edge('Y', on(5))) press('Y'); const was1 = holdY; holdY = on(5) ? holdY + dt : 0; if (was1 < 1.2 && holdY >= 1.2) { sit(); say('SEAT CENTRED', '', 1.5); sfx.click(600); } }
     else { if (I.hold[1]) { I.turn = Math.abs(ax) > 0.25 ? -ax : 0; I.fire = B[0]?.value || 0; } if (edge('A', on(4))) press('A'); if (edge('B', on(5))) press('B'); }
   }
-  for (const h of [0, 1]) { if (!seen[h]) I.hold[h] = false; free[h].visible = !!seen[h] && !I.hold[h]; gripped[h].visible = I.hold[h]; }
+  for (const h of [0, 1]) { if (!seen[h]) { I.hold[h] = I.grip[h] = false; near[h] = null; release(h); } free[h].visible = !!seen[h] && !I.grip[h]; gripped[h].visible = I.grip[h]; if (grab[h]) free[h].position.copy(grab[h].p).applyMatrix4(mI.copy(seat.matrix).invert()); }
 }
 
 // ---- flat screen: drag to aim, stick or WASD to walk
@@ -117,12 +159,12 @@ const flat = { on: false, keys: {}, look: [0, -0.1], stick: [0, 0], fire: 0 };
   addEventListener('keydown', (e) => { if (e.repeat) return; K1[e.code] = 1; if (e.code === 'KeyR') act.A(); if (e.code === 'KeyB') act.B(); if (e.code === 'ShiftLeft') act.stride(); }); addEventListener('keyup', (e) => { K1[e.code] = 0; });
   const st = $('stick'), kn = $('knob'), mv = (e) => { const b = st.getBoundingClientRect(); let x = (e.clientX - b.left - 62) / 50, y = (e.clientY - b.top - 62) / 50; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } flat.stick = [x, -y]; kn.style.transform = `translate(${x * 40}px,${y * 40}px)`; }; st.addEventListener('pointerdown', (e) => { st.setPointerCapture(e.pointerId); mv(e); }); st.addEventListener('pointermove', (e) => { if (e.buttons) mv(e); }); const up = () => { flat.stick = [0, 0]; kn.style.transform = ''; }; st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
   const f = $('fire'); f.addEventListener('pointerdown', () => { flat.fire = 1; }); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) f.addEventListener(n, () => { flat.fire = 0; }); }
-function readFlat() { const k = flat.keys; I.hold[0] = I.hold[1] = true; I.walk = [flat.stick[0] + (k.KeyD || 0) - (k.KeyA || 0), flat.stick[1] + (k.KeyW || 0) - (k.KeyS || 0)]; I.turn = (k.KeyQ || 0) - (k.KeyE || 0); I.fire = flat.fire || k.Space || 0; seat.position.set(0, 0, 0); seat.rotation.set(0, 0, 0); if (flat.free) return; cam.position.set(0, 0, 0); cam.rotation.set(clamp(-0.14 + aim.pitch * 0.35, -0.6, 0.5), aim.yaw * 0.45, 0, 'YXZ'); }
+function readFlat() { const k = flat.keys; I.hold[0] = I.hold[1] = G.live; I.amt = 1; I.walk = [flat.stick[0] + (k.KeyD || 0) - (k.KeyA || 0), flat.stick[1] + (k.KeyW || 0) - (k.KeyS || 0)]; I.turn = (k.KeyQ || 0) - (k.KeyE || 0); I.fire = flat.fire || k.Space || 0; seat.position.set(0, 0, 0); seat.rotation.set(0, 0, 0); if (flat.free) return; cam.position.set(0, 0, 0); cam.rotation.set(clamp(-0.14 + aim.pitch * 0.35, -0.6, 0.5), aim.yaw * 0.45, 0, 'YXZ'); }
 
 // ---- walking
 function footfall(k) { G.side = -G.side; sfx.step(G.side, k); pulse(2, 0.25 + 0.45 * k, 45); G.jv -= 5.5 * k; targets.shake(G.x, G.z, k); }
 function walk(dt) {
-  let [sx, sy] = I.walk; const m = Math.hypot(sx, sy), go = m > 0.3 && I.hold[0], sp = opt(3) * (G.stride ? TUNE.run : 1); let tx = 0, tz = 0;
+  let [sx, sy] = I.walk; const m = Math.hypot(sx, sy), go = m > 0.3 && I.hold[0], sp = opt(3) * (G.stride ? TUNE.run : 1) * I.amt; let tx = 0, tz = 0;
   G.idle = go ? 0 : G.idle + dt; if (G.idle > 0.4) G.stride = false; // let go of the stick and the run ends
   if (go) { sx /= m; sy /= m; const c = Math.cos(G.yaw), s = Math.sin(G.yaw); tx = (sx * c - sy * s) * sp; tz = (-sx * s - sy * c) * sp; G.legs = Math.atan2(-sx, sy); if (!G.going && !G.done) G.going = true; }
   const e = ease(go ? 5 : 7, dt); G.vx += (tx - G.vx) * e; G.vz += (tz - G.vz) * e; const x0 = G.x, z0 = G.z; if (Math.hypot(G.vx, G.vz) > 0.02) map.move(G, G.vx * dt, G.vz * dt, TUNE.room);
@@ -149,7 +191,7 @@ function gunning(dt) {
   limb(1, tmp[7].copy(HR).applyMatrix4(R.matrix), M.upperR, M.foreR); const grip = tmp[8].copy(HL).applyMatrix4(R.matrix), far = grip.distanceTo(S0[0]); G.reach += ((far > (G.reach > 0.5 ? 6.6 : 6.85) ? 1 : 0) - G.reach) * ease(7, dt); grip.lerp(tmp[9].set(-1.5, -1.6, -3.6), smooth(G.reach)); limb(0, grip, M.upperL, M.foreL); M.fistL.position.copy(grip); M.fistL.quaternion.copy(R.quaternion);
   headM.rotation.y = aim.yaw * 0.35; headM.rotation.x = aim.pitch * 0.15; sfx.servo(Math.min(1, Math.abs(G.rate) / 0.7), Math.min(1, sp / 1.2), G.gait);
   // trigger
-  if (gun.load > 0) { gun.load -= dt; if (gun.load <= 0) { gun.load = 0; gun.n = gun.max; K.gunScreen(gun, gunTex); sfx.click(500); pulse(1, 0.5, 40); } }
+  if (gun.load > 0) { gun.load -= dt; if (gun.load <= 0) { gun.load = 0; gun.n = gun.max; K.gunScreen(gun, gunTex); if (G.quick) say('LOADED', '', 0.8, 0x7dffae); G.quick = false; sfx.click(500); pulse(1, 0.5, 40); } }
   G.cool -= dt; const pull = I.fire > 0.75, first = pull && !G.trig; if (I.fire < 0.5) G.trig = false; if (pull) G.trig = true;
   if (first && G.done && G.t > G.done + 2.5) return restart();
   if (first && !gun.load) { if (gun.n) G.queue = gun.burst ? 3 : 1; else { sfx.click(400); act.A(); } }
@@ -185,17 +227,20 @@ function instruments(dt) {
   const s = MAPR * 2 / 360, c = Math.cos(G.yaw), n = Math.sin(G.yaw), a = MAPH / MAPW, u0 = (G.x + 152) / 360, v0 = 1 - (G.z + 124) / 360, cy = 0.333; mapTex.matrix.set(s * c, -s * a * n, u0 - s * c / 2 + s * a * n * cy, s * n, s * a * c, v0 - s * n / 2 - s * a * c * cy, 0, 0, 1);
   const o = hud.o, k = MAPW / 2 / MAPR; targets.list.forEach((t, i) => { const dx = t.x - G.x, dz = t.z - G.z, x = (dx * c - dz * n) * k, y = (-dx * n - dz * c) * k - 0.0317, on = t.up && Math.abs(x) < MAPW / 2 - 0.004 && Math.abs(y) < MAPH / 2 - 0.004; o.position.set(x, y, 0); o.rotation.set(0, 0, 0); o.scale.setScalar(on ? 1 : 0); o.updateMatrix(); blips.setMatrixAt(i, o.matrix); }); blips.count = targets.list.length; blips.instanceMatrix.needsUpdate = true;
   // looking down at the right-hand screen turns it into the setup page
-  const hd = tmp[5].set(0, 0, -1).applyQuaternion(cam.quaternion).applyQuaternion(seat.quaternion), hp = tmp[6].copy(cam.position).applyMatrix4(seat.matrix), to = tmp[7].set(0.244, -0.47, -0.73).sub(hp).normalize(), g = r.xr.isPresenting && hd.angleTo(to) < (G.glance ? 22 : 15) * RAD; if (g !== G.glance) { G.glance = g; rightScr.material.map = g ? setupTex : bodyTex; if (g) { K.setupScreen(setupState(), setupTex); sfx.click(1000); } }
-  if (G.msgT > 0) { G.msgT -= dt; if (G.msgT <= 0) G.msg = G.sub = ''; } let m = G.msg, b = G.sub, col = G.msgC; if (!G.done && r.xr.isPresenting && !(I.hold[0] && I.hold[1])) { m = 'SQUEEZE BOTH GRIPS'; b = 'TO TAKE THE STICKS'; col = undefined; } if (!m && gun.load) { m = 'LOADING'; col = undefined; }
-  const tags = seenA.map((t) => { const p = t.tag ||= new V(); p.copy(t.c).sub(eye); const d = p.length(); p.applyQuaternion(tq.copy(rig.quaternion).invert()); return { p, d, r: Math.max(t.r, d * 0.028), hot: t.hot }; });
-  hud.update({ t: G.t, yaw: G.yaw, time: clock(), hits: G.hits, total: targets.crabs.length, moving: G.real > 0.4, legs: G.legs, foot: G.gait > 0.05 ? -G.side : 0, stride: G.stride, gun: gunDir, ptr, dist, armed: I.hold[1], ammo: gun.load ? 1 - gun.load / TUNE.reload : gun.n / gun.max, turn: opt(1) ? 0 : G.rate, msg: m, sub: b, msgC: col, tags });
+  const hd = tmp[5].set(0, 0, -1).applyQuaternion(cam.quaternion).applyQuaternion(seat.quaternion), hp = tmp[6].copy(cam.position).applyMatrix4(seat.matrix); let look = -1, best = 16; if (r.xr.isPresenting && G.live) screens.forEach((q, i) => { const a = hd.angleTo(tmp[7].copy(q.p).sub(hp)) / RAD - (G.look === i ? 5 : 0); if (a < best) { best = a; look = i; } });
+  if (look !== G.look) { G.look = look; screens.forEach((q, i) => { q.e.visible = i === look; }); } const g = look === 2;
+  G.bodyT -= dt; if (!g && G.live && G.bodyT <= 0) { G.bodyT = 0.4; const run = G.stride && G.real > 0.4, b = { kmh: Math.round(G.real * 3.6), mode: run ? 'RUN' : G.real > 0.4 ? 'WALK' : 'HOLD', legs: G.gait > 0.1, arms: gun.load > 0 || G.t - G.shotT < 0.5, bar: clamp(G.real / 19.2, 0, 1) }, key = JSON.stringify(b); if (key !== G.bodyK) { G.bodyK = key; K.bodyScreen(b, bodyTex); } }
+  if (g !== G.glance) { G.glance = g; rightScr.material.map = g ? setupTex : bodyTex; if (g) { K.setupScreen(setupState(), setupTex); sfx.click(1000); } }
+  if (G.msgT > 0) { G.msgT -= dt; if (G.msgT <= 0) G.msg = G.sub = ''; } let m = G.msg, b = G.sub, col = G.msgC; if (G.ejT > 0) { m = 'EJECT ' + Math.max(1, Math.ceil(TUNE.eject - G.ejT)); b = 'LET GO TO CANCEL'; col = 0xff6a52; } else if (!G.live && r.xr.isPresenting) { m = G.on ? 'STARTING UP' : 'PUSH THE RED LEVER'; b = G.on ? '' : 'RIGHT SIDE. SQUEEZE TO GRAB IT'; col = undefined; } else if (!G.done && r.xr.isPresenting && !(I.hold[0] && I.hold[1]) && !grab[0] && !grab[1] && !G.msg) { m = 'SQUEEZE BOTH GRIPS'; b = 'TO TAKE THE STICKS'; col = undefined; } if (!m && gun.load) { m = 'LOADING'; col = undefined; }
+  const tags = !G.live ? [] : seenA.map((t) => { const p = t.tag ||= new V(); p.copy(t.c).sub(eye); const d = p.length(); p.applyQuaternion(tq.copy(rig.quaternion).invert()); return { p, d, r: Math.max(t.r, d * 0.028), hot: t.hot }; });
+  hud.update({ on: G.boot > 1.9 && (G.boot > 2.2 || Math.sin(G.boot * 80) > 0), t: G.t, yaw: G.yaw, time: clock(), hits: G.hits, total: targets.crabs.length, moving: G.real > 0.4, legs: G.legs, foot: G.gait > 0.05 ? -G.side : 0, stride: G.stride, gun: gunDir, ptr, dist, armed: I.hold[1], ammo: gun.load ? 1 - gun.load / TUNE.reload : gun.n / gun.max, turn: opt(1) ? 0 : G.rate, msg: m, sub: b, msgC: col, tags });
 }
 let charmA = 0, charmV = 0;
 export function step(dt) {
-  G.t += dt; if (G.going) G.time += dt; turn(dt); walk(dt);
+  G.t += dt; if (G.going) G.time += dt; boot(dt); turn(dt); walk(dt);
   // the machine bounces, the frame a little, the pilot not at all
   const s = Math.abs(Math.sin(Math.PI * (G.phase % 1))), up = (s - 0.6) * G.gait; G.jv += (-160 * G.jolt - 16 * G.jv) * dt; G.jolt += G.jv * dt; rig.position.set(G.x, G.y + TUNE.eye, G.z); rig.rotation.y = G.yaw; const sw = Math.sin(Math.PI * G.phase) * G.gait;
-  hull.position.set(sw * 0.07, up * TUNE.bounce + G.jolt * 0.35, 0); hull.rotation.z = -sw * 0.008; const f = opt(0) / 1000; pit.position.set(sw * f * 0.3, up * f + G.jolt * f * 1.6, 0); rig.updateMatrixWorld(true);
+  hull.position.set(sw * 0.07, up * TUNE.bounce + G.jolt * 0.35, 0); hull.rotation.z = -sw * 0.008; const f = opt(0) / 1000; pit.position.set(sw * f * 0.3, up * f + G.jolt * f * 1.6, 0); rig.updateMatrixWorld(true); levers(dt);
   gunning(dt); effects(dt); targets.update(dt); for (const t of targets.crabs) if (t.up && Math.hypot(t.x - G.x, t.z - G.z) < 4 && Math.abs(t.y - G.y) < 1.5) { sfx.wood(0, 1); burst(t.c, 8, [0xd9b27a, 0x57456e], 6, 0.4, 0.8); knock(t, 'STOMPED'); }
   charmV += (-38 * charmA - 1.6 * charmV + G.rate * 5 * (Math.abs(G.rate) > 0.02 ? 1 : 0)) * dt + G.jv * dt * 0.35; charmA = clamp(charmA + charmV * dt, -0.9, 0.9); charm.rotation.z = charmA;
   tq.setFromEuler(eu.set(I.hold[0] ? -I.walk[1] * 0.12 : 0, 0, I.hold[0] ? -I.walk[0] * 0.12 : 0)); sticks[0].quaternion.copy(stickQ[0]).multiply(tq); tq.setFromEuler(eu.set(I.hold[1] ? clamp(aim.pitch, -0.5, 0.5) * 0.3 : 0, I.hold[1] ? aim.yaw * 0.4 : 0, 0)); sticks[1].quaternion.copy(stickQ[1]).multiply(tq); instruments(dt);
@@ -204,11 +249,11 @@ export function step(dt) {
 let last = 0, fN = 0, fT = 0;
 function frame(t, xf) { const raw = (t - last) / 1000; last = t; const dt = clamp(raw, 0.001, 0.05); fN++; fT += raw; if (fT >= 1) { fps = Math.round(fN / fT); fN = fT = 0; if (G.glance) K.setupScreen(setupState(), setupTex); } if (r.xr.isPresenting) { if (xf) readXR(xf, dt); } else readFlat(); if (r.xr.isPresenting || flat.on || !flat.shown) { step(dt); r.render(scene, cam); flat.shown = 1; } }
 const vr = $('vr'), fl = $('flat'), card = $('card');
-r.xr.addEventListener('sessionstart', () => { needSeat = 12; card.style.display = 'none'; I.yaw = I.pitch = 0; const s = r.xr.getSession(); if (s.supportedFrameRates && s.updateTargetFrameRate) { const f = [...s.supportedFrameRates]; if (f.includes(72)) s.updateTargetFrameRate(72).catch(() => {}); } r.xr.getReferenceSpace()?.addEventListener('reset', () => { needSeat = 3; }); say('WALK TEST', '12 CRABS. SPARE THE WORKERS', 5, 0x7dffae); });
-r.xr.addEventListener('sessionend', () => { flat.on = false; flat.shown = 0; card.style.display = ''; I.hold = [false, false]; for (const f of free) f.visible = false; for (const g of gripped) g.visible = true; size(); });
+r.xr.addEventListener('sessionstart', () => { needSeat = 12; card.style.display = 'none'; I.yaw = I.pitch = 0; const s = r.xr.getSession(); if (s.supportedFrameRates && s.updateTargetFrameRate) { const f = [...s.supportedFrameRates]; if (f.includes(72)) s.updateTargetFrameRate(72).catch(() => {}); } r.xr.getReferenceSpace()?.addEventListener('reset', () => { needSeat = 3; }); home(); G.on = G.live = false; G.boot = 0; K.pedScreen('STANDBY', 'RED LEVER', '#ffc14a', pedTex); });
+r.xr.addEventListener('sessionend', () => { flat.on = false; flat.shown = 0; card.style.display = ''; I.hold = [false, false]; I.grip = [false, false]; near[0] = near[1] = null; release(0); release(1); G.on = false; home(); for (const f of free) f.visible = false; for (const g of gripped) g.visible = true; size(); });
 vr.onclick = async () => { sfx.start(); vr.disabled = true; try { await r.xr.setSession(await navigator.xr.requestSession('immersive-vr', { requiredFeatures: ['local'] })); } catch (e) { msg.textContent = 'VR did not start: ' + e.message; } vr.disabled = false; };
-fl.onclick = () => { sfx.start(); flat.on = true; card.style.display = 'none'; $('pad').className = matchMedia('(pointer:coarse)').matches ? 'on' : ''; };
-if (new URLSearchParams(location.search).has('test')) Object.assign(window, { T: { G, I, aim, step, r, scene, cam, seat, flat, targets, gun, set, map, act, press, rig, M, hud, port, THREE, setupTex, bodyTex, rightScr, K, setupState, sfx, free, gripped, sit, start: () => r.setAnimationLoop(frame) } });
+fl.onclick = () => { sfx.start(); flat.on = true; power(true); card.style.display = 'none'; $('pad').className = matchMedia('(pointer:coarse)').matches ? 'on' : ''; };
+if (new URLSearchParams(location.search).has('test')) Object.assign(window, { T: { power, lever, grab, hand, ctl, near, G, I, aim, step, r, scene, cam, seat, flat, targets, gun, set, map, act, press, rig, M, hud, port, THREE, setupTex, bodyTex, rightScr, K, setupState, sfx, free, gripped, sit, start: () => r.setAnimationLoop(frame) } });
 else r.setAnimationLoop(frame);
 fl.disabled = false; const ok = await navigator.xr?.isSessionSupported?.('immersive-vr').catch(() => false); vr.disabled = !ok; msg.textContent = ok ? 'Sit down, headset on, then press Enter VR.' : 'Open this page in the Quest browser to walk it. Here you can take a look around: drag to aim, stick to walk.';
 window.ready = 1;

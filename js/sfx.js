@@ -1,6 +1,6 @@
 // All sound is made here, no files. Low notes the Quest speakers cannot play get a louder, higher partner.
 export class Sfx {
-  constructor() { this.a = null; }
+  constructor() { this.a = null; this.pow = 0; }
   start() {
     if (this.a) { this.a.resume(); return; } const a = this.a = new (window.AudioContext || window.webkitAudioContext)();
     const c = a.createDynamicsCompressor(); c.threshold.value = -14; c.ratio.value = 5; c.connect(a.destination); this.out = a.createGain(); this.out.gain.value = 0.9; this.out.connect(c);
@@ -23,5 +23,10 @@ export class Sfx {
   clear() { if (!this.a) return; const t = this.a.currentTime, b = this.bus(0.3); [523, 659, 784, 1047].forEach((f, i) => this.tone(b, f, f, t + i * 0.13, i === 3 ? 0.8 : 0.3, 0.5, 'triangle')); }
   click(f = 900) { if (!this.a) return; const t = this.a.currentTime, b = this.bus(0.3); this.hiss(b, 'bandpass', f * 2, f, 3, t, 0.04, 1); this.tone(b, f, f * 0.7, t, 0.03, 0.3, 'square'); }
   reload() { if (!this.a) return; const t = this.a.currentTime, b = this.bus(0.4, 0.2, 0.2); for (const [d, f] of [[0, 500], [0.9, 380], [1.75, 620]]) { this.hiss(b, 'bandpass', f * 4, f * 2, 2, t + d, 0.09, 1); this.tone(b, f, f * 0.6, t + d, 0.1, 0.5, 'square'); } }
-  servo(turn, aim, walk) { if (!this.a) return; const t = this.a.currentTime, k = Math.min(1, turn + aim * 0.5); this.servoG.gain.setTargetAtTime(k * 0.05, t, 0.08); this.servoO.frequency.setTargetAtTime(190 + 240 * k, t, 0.1); this.hum.gain.setTargetAtTime(0.018 + 0.02 * walk, t, 0.3); for (const [o, f] of this.osc) o.frequency.setTargetAtTime(f * (1 + 0.12 * walk + 0.08 * turn), t, 0.4); }
+  clunk() { if (!this.a) return; const t = this.a.currentTime, b = this.bus(0.6, 0, 0.3); this.tone(b, 190, 70, t, 0.14, 0.9, 'triangle'); this.hiss(b, 'bandpass', 2200, 700, 1.5, t, 0.09, 0.9); }
+  rack(back) { if (!this.a) return; const t = this.a.currentTime, b = this.bus(0.55, -0.3, 0.3), f = back ? 520 : 380; this.hiss(b, 'bandpass', f * 4, f * 2, 2, t, 0.07, 1.2); this.tone(b, f, f * 0.5, t, 0.09, 0.6, 'square'); this.hiss(b, 'bandpass', f * 5, f * 3, 3, t + 0.09, 0.06, 0.9); }
+  power(on) { if (!this.a) return; const t = this.a.currentTime, b = this.bus(0.4, 0, 0.4); if (on) { this.tone(b, 45, 180, t, 2.2, 0.8, 'triangle'); this.tone(b, 90, 720, t + 0.1, 2, 0.18, 'sawtooth'); for (const d of [0.6, 1, 1.4, 1.9]) this.tone(b, 1300, 1300, t + d, 0.06, 0.4, 'square'); } else { this.tone(b, 240, 36, t, 1.3, 0.9, 'triangle'); this.tone(b, 700, 60, t, 1.1, 0.15, 'sawtooth'); } }
+  alarm() { if (!this.a) return; const t = this.a.currentTime, b = this.bus(0.35); this.tone(b, 880, 860, t, 0.12, 0.6, 'square'); this.tone(b, 660, 650, t + 0.13, 0.12, 0.6, 'square'); }
+  blast() { if (!this.a) return; const t = this.a.currentTime, b = this.bus(0.9, 0, 0.8); this.tone(b, 160, 30, t, 0.7, 1, 'triangle'); this.hiss(b, 'lowpass', 6000, 200, 0.7, t, 0.8, 1.2); }
+  servo(turn, aim, walk) { if (!this.a) return; const t = this.a.currentTime, k = Math.min(1, turn + aim * 0.5); this.servoG.gain.setTargetAtTime(k * 0.05, t, 0.08); this.servoO.frequency.setTargetAtTime(190 + 240 * k, t, 0.1); this.hum.gain.setTargetAtTime((0.018 + 0.02 * walk) * this.pow, t, 0.3); for (const [o, f] of this.osc) o.frequency.setTargetAtTime(f * (0.4 + 0.6 * this.pow) * (1 + 0.12 * walk + 0.08 * turn), t, 0.4); }
 }

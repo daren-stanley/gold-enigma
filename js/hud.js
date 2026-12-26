@@ -66,8 +66,8 @@ export class Hud {
   update(h) {
     const T = this.text, X = this.X, Y = this.Y, put = (s, x, y, size, c = GREEN, a = 0) => T.add(s, this.p.set(x * S, y * S, -FAR), X, Y, size * S, c, a); T.begin();
     const px = 44 / (7.5 * Math.PI / 180), off = ((h.yaw * px) % 2112 + 2112) % 2112; const tx = off > 1056 ? off - 2112 : off; this.tape.position.x = tx; this.off.value = tx;
-    ['N', 'NW', 'W', 'SW', 'S', 'SE', 'E', 'NE'].forEach((n, i) => { let x = -i * 264 + off; x = ((x + 1056) % 2112 + 2112) % 2112 - 1056; if (Math.abs(x) < 500) put(n, x, 518, 40); });
-    put(h.time, 700, 490, 48); put(String(h.hits).padStart(2, '0') + '/' + h.total, 700, 425, 62);
+    ['N', 'NW', 'W', 'SW', 'S', 'SE', 'E', 'NE'].forEach((n, i) => { let x = -i * 264 + off; x = ((x + 1056) % 2112 + 2112) % 2112 - 1056; if (h.on && Math.abs(x) < 500) put(n, x, 518, 40); });
+    if (h.on) put(h.time, 700, 490, 48); if (h.on)  put(String(h.hits).padStart(2, '0') + '/' + h.total, 700, 425, 62); this.glass.visible = h.on;
     this.arrow.visible = h.moving; this.arrow.rotation.z = h.legs; this.feet[0].visible = h.foot < 0; this.feet[1].visible = h.foot > 0; if (h.stride) put('RUN', 700, 262, 30, AMBER);
     this.aimAt(this.ret, h.gun, h.dist); this.aimAt(this.dot, h.ptr, h.dist); this.ret.visible = this.dot.visible = h.armed;
     this.ammo.geometry.setDrawRange(180, Math.max(0, Math.round(30 * h.ammo)) * 6);

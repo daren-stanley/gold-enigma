@@ -8,12 +8,19 @@ Read this, then `docs/SCOPE.md`. No keys or personal details in this repo.
 - Update this file (status, next step) at the end of each session.
 
 ## Status (26 Dec 2026)
-Build order step 1, the walk test, is built and tried on the headset. Daren: "a beautiful first attempt", can tolerate faster walking. Done since: WALK in SETUP goes up to 12 m/s; run (left stick click, 1.6 times walk) ends when the stick is let go. The new speeds are checked in a desktop browser only.
-Not yet heard from him: FPS, bounce, turning.
+Step 1, the walk test: tried on the headset, "a beautiful first attempt", can tolerate faster walking (now up to 12 m/s, run on left stick click). Step 2, the living cockpit: first version built and live, checked only in a simulated Quest 3 (`tools/xr-test.mjs`), **not yet on the headset**.
+Not yet heard from him: FPS, bounce, turning, how the new speeds feel.
 
 ## Next step
-1. Awaiting his yes: push control. Moving the left controller forward, back or sideways from where it was gripped walks the mecha, as well as the thumbstick. Idea: SETUP row, off by default; measured in the seat frame, about 3 cm dead zone, full at about 10 cm, a haptic tick on leaving the dead zone, thumbstick wins. A new row changes the length of the saved `mechaWalk` list, so migrate it.
-2. Then step 2, the living cockpit.
+Take his verdict on the walk speeds and on step 2 (lever reach first), tune, then step 3, the full hunt (hunt dial, scoring, radar, missiles, moving targets, dusk).
+
+## Living cockpit (step 2), in `js/main.js`
+- `ctl` lists what can be grabbed: loading lever, power lever, eject handle. Squeeze within `r` of a handle takes it, anywhere else takes the stick. Levers follow how far the hand moved since the squeeze (`TUNE.throw`), so a short reach is enough. `I.grip` = holding a stick, `I.hold` = that and powered up.
+- Each session starts cold. `power()` and `boot()`: screens light left to right, then the display, live after `TUNE.boot` seconds. Pulling the red lever back shuts down.
+- Loading lever: 0.35 s reload instead of 2.2. Eject: pull and hold 1.5 s, white-out, leaves VR and resets the hunt.
+- Looked-at screen gets an amber edge. Map: Y/X zoom (not A/B, so reload always works). Right screen: SETUP, otherwise live speed and legs. A/B on the left screen are the usual reload and burst.
+- PUSH WALK in SETUP, off by default: `push()`. New SETUP rows go at the end of `ROWS`.
+- The hunt dial is still decoration.
 
 ## Game files
 Zero build, three.js 0.170.0 and three-mesh-bvh 0.7.8 from jsDelivr.
@@ -28,7 +35,7 @@ Zero build, three.js 0.170.0 and three-mesh-bvh 0.7.8 from jsDelivr.
 ## Decided while building (Claude's choices, Daren may change them)
 - Looking down at the right-hand screen turns it into a SETUP page (Y/X row, B/A value; remembered). It shows FPS. Hold Y for 1.2 s to recentre the seat.
 - Gun: 30 rounds, burst of 3 or single, 2.2 s reload. A crab falls to one ring hit or three body hits; walking into one counts. A worker costs 10 s.
-- Not in the walk test: zoom, missiles, floodlights, radar ping, levers, eject, dusk. The damage picture is decoration.
+- Not built yet: zoom, missiles, floodlights, radar ping, hunt dial, dusk.
 
 ## Mockup files (`mockups/`)
 `cockpit.js` models the cockpit, mecha and targets; `view.html` places them in the port; `views.mjs` lists the camera views; `shot.mjs` renders them; `sheet.py` + `sh.mjs` make the labelled controls picture.

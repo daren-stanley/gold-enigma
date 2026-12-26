@@ -28,13 +28,13 @@ At wide angles the left hand may not reach the rifle: let it release the foregri
 
 | | Left: legs | Right: gun |
 |---|---|---|
-| Thumbstick | walk in any direction | turn faster |
+| Thumbstick | walk in any direction (option: push the controller) | turn faster |
 | Stick click | run (ends when you stop) | gun camera zoom |
 | Trigger | hold to lock, release for missiles | half steadies, full fires |
 | Lower button | X floodlights | A slow reload |
 | Upper button | Y radar ping | B single / burst |
 
-**Glance (systems).** Look down at a screen (weapons, map, damage): it lights up and A/B, X/Y work it.
+**Glance (systems).** Look down at a screen (weapons, map, damage): it gets an amber edge. Map: Y/X zoom. Right-hand screen: SETUP, with Y/X and B/A.
 **Reach (big actions).** Let go and grab: loading lever (fast reload), power lever (start), hunt dial, eject handle (pull and hold to exit).
 
 ## Build order

@@ -1,0 +1,1 @@
+import {createRequire} from 'module';const {chromium}=createRequire('/opt/npm-tools/node_modules/')('playwright');const b=await chromium.launch();const p=await b.newPage({viewport:{width:1600,height:1720}});await p.goto('http://localhost:8123/mk/sheet.html');await p.waitForLoadState('networkidle');await p.screenshot({path:'controls.png'});await b.close();

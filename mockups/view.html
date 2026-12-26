@@ -1,0 +1,28 @@
+<!doctype html><base href="/daren-stanley/slidewayspocketgarage/"><body style="margin:0"><canvas id=c width=1600 height=1200></canvas>
+<script type="importmap">{"imports":{"three":"/mk/node_modules/three/build/three.module.js","three/addons/":"/mk/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three'; import {loadScenery} from '/daren-stanley/slidewayspocketgarage/lib/scenery.js'; import * as K from '/mk/cockpit.js';
+await document.fonts.load('700 40px "Share Tech Mono"').catch(()=>0);
+const r=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:true,preserveDrawingBuffer:true});
+const T=await (await fetch('tracks/yokohama3.json')).json(), line=T.line.map(p=>[p[0],p[1]]), V=THREE.Vector3;
+window.go=async(v)=>{
+  const s=new THREE.Scene(),n=v.night,S=await loadScenery('yokohama3',n);s.add(S.root);
+  const sky=document.createElement('canvas');sky.width=4;sky.height=512;{const g=sky.getContext('2d'),d=g.createLinearGradient(0,0,0,512);(n?[[0,'#141c44'],[.33,'#3a3f7c'],[.47,'#c96f6a'],[.5,'#ffb26b'],[1,'#ffb26b']]:[[0,'#2f7fc4'],[.35,'#79b9e2'],[.5,'#d9eef5'],[1,'#d9eef5']]).forEach(a=>d.addColorStop(...a));g.fillStyle=d;g.fillRect(0,0,4,512)}
+  const st=new THREE.CanvasTexture(sky);st.colorSpace=THREE.SRGBColorSpace;const dome=new THREE.Mesh(new THREE.SphereGeometry(900,24,24),new THREE.MeshBasicMaterial({map:st,side:THREE.BackSide,depthWrite:false}));dome.position.set(v.at[0],0,v.at[1]);dome.renderOrder=-5;s.add(dome);
+  const sea=new THREE.Mesh(new THREE.PlaneGeometry(2400,2400),new THREE.MeshBasicMaterial({color:n?0x2b4470:0x3fa3c4}));sea.rotation.x=-Math.PI/2;sea.position.set(30,-5.2,50);s.add(sea);
+  s.add(new THREE.HemisphereLight(S.light.hc,S.light.hg,S.light.hi*3));const d=new THREE.DirectionalLight(S.light.sc,S.light.si*3);d.position.set(...S.light.sd);s.add(d);
+  s.updateMatrixWorld(true);const RC=(x,z)=>{const h=new THREE.Raycaster(new V(x,60,z),new V(0,-1,0)).intersectObject(S.root,true)[0];return h?h.point.y:0};for(const t of v.targets)if(t.top){let b=-1,bz=t.z;if(t.scan)console.error([...Array(24)].map((_,i)=>(108-i)+':'+RC(t.x,108-i).toFixed(1)).join(' '));for(let d=0;d<=(t.scan||0);d+=1.3){const y=RC(t.x,t.z-d);if(y>b+.5&&y<14){b=y;bz=t.z-d}}t.y=b;t.z=bz;console.error('top',t.x,bz,b)}const tx=K.crabTex(),wk=K.workerTex(),lit=n?.62:1;for(const t of v.targets)s.add(K.target(t.w?wk:tx,t.w?3.3:t.s||8,t.w?7:(t.s||8)*.88,t.x,t.z,t.r??v.yaw,t.y||0,t.h||0,lit));
+  const eye=new THREE.Group();eye.position.set(v.at[0],9,v.at[1]);eye.rotation.y=v.yaw;s.add(eye);
+  eye.add(K.mecha(v.aimG||[0,0]),K.head());
+  const cam=new THREE.PerspectiveCamera(v.fov,4/3,.02,2500);cam.rotation.order='YXZ';if(v.cam)cam.position.set(...v.cam);cam.rotation.set(v.pitch||0,v.look||0,0);eye.add(cam);
+  s.updateMatrixWorld(true);
+  // HUD plane on the glass, in the pilot's straight-ahead direction
+  const D=.95,HW=1.5,HH=HW*1280/2048,inv=eye.matrixWorld.clone().invert(),P=(x,y,z)=>{const q=new V(x,y,z).applyMatrix4(inv);return[1024+(-q.x/q.z*D)/HW*2048,640-((-q.y/q.z*D)/HH)*1280,-q.z]},px=(m,z)=>m/z*D/HW*2048;
+  const locks=[],aims=[];let no=null;for(const t of v.targets){const h=t.w?7:(t.s||8)*.88,p=P(t.x,(t.y||0)+h*.52,t.z),q=[p[0],p[1],px((t.w?7.6:(t.s||8)*1.06)/2,p[2])];if(t.w)no=[q[0],q[1],q[2]*.9];else if(t.lock)locks.push({p:q,c:t.lock==2?'#ffcf5a':'#8dffb4',t:Math.round(p[2])+''});if(t.aim)aims.push(q[0]+(t.aim[0]||0),q[1]+(t.aim[1]||0))}
+  if(!v.nohud){const h=new THREE.Mesh(new THREE.PlaneGeometry(HW,HH),new THREE.MeshBasicMaterial({map:K.hud({aim:aims.length?aims:[1024,640],locks,no,legs:v.legs||0,turn:v.turn||0,hz:640}),transparent:true,depthWrite:false}));h.position.z=-D;h.renderOrder=10;eye.add(h)}
+  const C=K.cockpit({mid:K.mapScreen(line,v.at,v.yaw,v.targets.filter(t=>!t.w).map(t=>[t.x,t.z])),left:K.gunScreen(),right:K.bodyScreen(),glance:v.glance,btnL:v.btnL||[0x6fd3ff,0x6fd3ff],btnR:v.btnR||[0xffc14a,0xffc14a],tiltL:v.tiltL,tiltR:v.tiltR,swing:v.swing});eye.add(C);
+  if(n){for(const [x,c]of[[-.33,0x6dffa0],[0,0x9dffb0],[.33,0x6dffa0]]){const l=new THREE.PointLight(c,.12,1.2,1.6);l.position.set(x,-.38,-.55);C.add(l)}const f=new THREE.SpotLight(0xfff0c8,700,110,.5,.6,1.7);f.position.set(0,-1.5,-1.5);f.target.position.set(0,-9,-34);eye.add(f,f.target)}
+  r.render(s,cam);
+  window.proj=(x,y,z)=>{const q=new V(x,y,z).applyMatrix4(eye.matrixWorld).project(cam);return[(q.x+1)/2,(1-q.y)/2]};return[r.info.render.calls,r.info.render.triangles];
+};window.ready=1;
+</script>

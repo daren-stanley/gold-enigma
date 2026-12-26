@@ -47,5 +47,5 @@ At wide angles the left hand may not reach the rifle: let it release the foregri
 - three.js 0.170.0, no build step, like Oblivion and SlidewaysPocketGarage.
 - The port is already baked: `tracks/yokohama3.json`, `scenery/yokohama3.bin`, `lib/scenery.js` in daren-stanley/SlidewaysPocketGarage (about 102k triangles, 26-30 draws).
 - Wall data for collisions: `YKD` in Slideways `tools/track/docklands/yoko_data.js`.
-- The mockup scene needs up to about 1,100 draws and 325k triangles in total. It must be merged and thinned a lot before it runs on the headset.
-- Port limits: road 14-22 m wide, crane crossbeams at about 13 m, warehouse doors 6.2 m (raise them until crouch exists).
+- The mockup scene needed about 1,100 draws and 325k triangles. The walk test merges and thins it to about 100 draws and 177k triangles per eye.
+- Port limits: road 14-22 m wide, crane crossbeams at about 13 m, warehouse doors 6.2 m (raised to 14.6 m in `js/doors.js` until crouch exists).

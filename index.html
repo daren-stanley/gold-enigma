@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mecha walk test</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#79b9e2;font-family:system-ui,sans-serif;color:#f4f6fa;-webkit-user-select:none;user-select:none}
+canvas{display:block;touch-action:none}
+#card{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;box-sizing:border-box;text-align:center;background:rgba(14,18,28,.72)}
+#card h1{margin:0;font-size:30px;letter-spacing:.04em}#card p{margin:0;max-width:34em;line-height:1.45;font-size:16px}
+button{font:700 18px system-ui,sans-serif;border:0;border-radius:12px;padding:15px 26px;color:#14161d;background:#ffc14a}button.b{background:#2c4470;color:#fff}button:disabled{opacity:.5}
+#pad{display:none}#pad.on{display:block}#stick{position:fixed;left:22px;bottom:calc(26px + env(safe-area-inset-bottom));width:124px;height:124px;border-radius:50%;background:rgba(20,24,36,.4);touch-action:none}#knob{position:absolute;left:37px;top:37px;width:50px;height:50px;border-radius:50%;background:#6fd3ff}
+#fire{position:fixed;right:26px;bottom:calc(38px + env(safe-area-inset-bottom));width:92px;height:92px;border-radius:50%;padding:0;background:#d22f27;color:#fff;touch-action:none}
+#err{position:fixed;left:12px;right:12px;top:12px;padding:10px;border-radius:8px;background:#8c1f1f;font:13px/1.4 monospace;white-space:pre-wrap;display:none;z-index:9}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.8/build/index.module.js"}}</script>
+</head><body>
+<div id="card"><h1>Mecha walk test</h1><p id="msg">Loading the port…</p><button id="vr" disabled>Enter VR</button><button id="flat" class="b" disabled>Look around here</button></div>
+<div id="pad"><div id="stick"><div id="knob"></div></div><button id="fire">FIRE</button></div><div id="err"></div>
+<script>
+const showErr=e=>{const x=document.getElementById('err');x.style.display='block';x.textContent=(e&&(e.stack||e.message))||String(e)};
+addEventListener('error',e=>showErr(e.error||e.message));addEventListener('unhandledrejection',e=>showErr(e.reason));
+</script>
+<script type="module" src="js/main.js"></script>
+</body></html>

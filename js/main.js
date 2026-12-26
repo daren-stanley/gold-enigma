@@ -10,10 +10,10 @@ import { Targets } from './targets.js';
 
 const V = THREE.Vector3, Q = THREE.Quaternion, $ = (id) => document.getElementById(id), RAD = Math.PI / 180;
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), ease = (rate, dt) => 1 - Math.exp(-rate * dt), smooth = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
-export const TUNE = { eye: 9, room: 3.2, free: 35 * RAD, gunYaw: 52 * RAD, gunUp: 42 * RAD, gunDown: -30 * RAD, step: [3.9, 5], bounce: 0.25, mag: 30, reload: 2.2, start: [52.5, 120, 0] };
+export const TUNE = { eye: 9, room: 3.2, free: 35 * RAD, gunYaw: 52 * RAD, gunUp: 42 * RAD, gunDown: -30 * RAD, step: [3.9, 5], run: 1.6, bounce: 0.25, mag: 30, reload: 2.2, start: [52.5, 120, 0] };
 
 // ---- settings, changed on the right-hand screen and remembered
-const ROWS = [['BOUNCE', [0, 5, 10, 15, 20], (v) => v + ' MM'], ['TURN', [0, 1], (v) => (v ? 'SNAP 30' : 'SMOOTH')], ['TURN RATE', [20, 30, 40, 55, 70], (v) => v + ' D/S'], ['WALK', [3, 4, 5, 6], (v) => v + ' M/S'], ['AIM LIFT', [-10, 0, 10, 20, 30], (v) => v + ' DEG']];
+const ROWS = [['BOUNCE', [0, 5, 10, 15, 20], (v) => v + ' MM'], ['TURN', [0, 1], (v) => (v ? 'SNAP 30' : 'SMOOTH')], ['TURN RATE', [20, 30, 40, 55, 70], (v) => v + ' D/S'], ['WALK', [3, 4, 5, 6, 8, 10, 12], (v) => v + ' M/S'], ['AIM LIFT', [-10, 0, 10, 20, 30], (v) => v + ' DEG']];
 const set = { v: [3, 0, 2, 2, 1], row: 0 }; try { const s = JSON.parse(localStorage.getItem('mechaWalk')); if (s && s.length === ROWS.length && s.every((x, i) => x in ROWS[i][1])) set.v = s; } catch (e) { /* first visit */ }
 const opt = (i) => ROWS[i][1][set.v[i]];
 
@@ -71,7 +71,7 @@ const targets = new Targets(scene), hud = new Hud(targets.crabs.length, targets.
 targets.crabs.forEach((t, i) => blips.setColorAt(i, cc.set(0xff5b45)));  targets.men.forEach((t, i) => blips.setColorAt(targets.crabs.length + i, cc.set(0x6fd3ff)));
 
 // ---- state
-const G = { x: TUNE.start[0], z: TUNE.start[1], yaw: TUNE.start[2], y: 0, vy: 0, vx: 0, vz: 0, rate: 0, phase: 0, side: 1, gait: 0, stride: false, legs: 0, kick: 0, jolt: 0, jv: 0, snapT: 0, t: 0, time: 0, going: false, done: 0, hits: 0, msg: '', sub: '', msgT: 0, bad: 0, reach: 0, glance: false, cool: 0, queue: 0, shotT: 0 };
+const G = { x: TUNE.start[0], z: TUNE.start[1], yaw: TUNE.start[2], y: 0, vy: 0, vx: 0, vz: 0, rate: 0, phase: 0, side: 1, gait: 0, stride: false, idle: 0, legs: 0, kick: 0, jolt: 0, jv: 0, snapT: 0, t: 0, time: 0, going: false, done: 0, hits: 0, msg: '', sub: '', msgT: 0, bad: 0, reach: 0, glance: false, cool: 0, queue: 0, shotT: 0 };
 G.y = map.floor(G.x, G.z);
 // what the pilot is asking for; filled by the headset, or by touch and keys on a flat screen
 const I = { hold: [false, false], walk: [0, 0], turn: 0, yaw: 0, pitch: 0, fire: 0 }; // yaw: left is positive
@@ -122,12 +122,13 @@ function readFlat() { const k = flat.keys; I.hold[0] = I.hold[1] = true; I.walk 
 // ---- walking
 function footfall(k) { G.side = -G.side; sfx.step(G.side, k); pulse(2, 0.25 + 0.45 * k, 45); G.jv -= 5.5 * k; targets.shake(G.x, G.z, k); }
 function walk(dt) {
-  let [sx, sy] = I.walk; const m = Math.hypot(sx, sy), go = m > 0.3 && I.hold[0], sp = opt(3) * (G.stride ? 1.6 : 1); let tx = 0, tz = 0;
+  let [sx, sy] = I.walk; const m = Math.hypot(sx, sy), go = m > 0.3 && I.hold[0], sp = opt(3) * (G.stride ? TUNE.run : 1); let tx = 0, tz = 0;
+  G.idle = go ? 0 : G.idle + dt; if (G.idle > 0.4) G.stride = false; // let go of the stick and the run ends
   if (go) { sx /= m; sy /= m; const c = Math.cos(G.yaw), s = Math.sin(G.yaw); tx = (sx * c - sy * s) * sp; tz = (-sx * s - sy * c) * sp; G.legs = Math.atan2(-sx, sy); if (!G.going && !G.done) G.going = true; }
   const e = ease(go ? 5 : 7, dt); G.vx += (tx - G.vx) * e; G.vz += (tz - G.vz) * e; const x0 = G.x, z0 = G.z; if (Math.hypot(G.vx, G.vz) > 0.02) map.move(G, G.vx * dt, G.vz * dt, TUNE.room);
   const real = Math.hypot(G.x - x0, G.z - z0) / dt, turning = Math.min(1, Math.abs(G.rate) / 0.35); if (real < 0.4 * Math.hypot(G.vx, G.vz)) { const q = ease(10, dt); G.vx += ((G.x - x0) / dt - G.vx) * q; G.vz += ((G.z - z0) / dt - G.vz) * q; }
   // steps: length grows with speed; turning on the spot shuffles
-  const len = TUNE.step[0] + (TUNE.step[1] - TUNE.step[0]) * clamp((real - 4) / 5, 0, 1), cad = real > 0.4 ? real / len : 0.95 * turning, was = G.phase; G.gait += ((real > 0.4 ? clamp(real / 4, 0.4, 1) : turning * 0.3) - G.gait) * ease(5, dt);
+  const len = TUNE.step[0] + (TUNE.step[1] - TUNE.step[0]) * clamp((real - 4) / 5, 0, 1) + 0.3 * Math.max(0, real - 9), cad = real > 0.4 ? real / len : 0.95 * turning, was = G.phase; G.gait += ((real > 0.4 ? clamp(real / 4, 0.4, 1) : turning * 0.3) - G.gait) * ease(5, dt);
   if (cad > 0.08) { G.phase += cad * dt; if (Math.floor(G.phase) > Math.floor(was)) footfall(real > 0.4 ? (G.stride ? 1 : 0.8) : 0.4); } else if (G.phase % 1 > 0.02) { G.phase = Math.ceil(G.phase); footfall(0.45); }
   // floor height, heavily damped: the pilot never feels a kerb
   const f = map.floor(G.x, G.z); G.vy += ((f - G.y) * 9 - G.vy * 6) * dt; G.y += G.vy * dt; G.real = real;

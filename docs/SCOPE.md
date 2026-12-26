@@ -14,7 +14,7 @@ WebXR game for Meta Quest 3S. The player sits in the cockpit of a 12 m mecha, wa
 | Item | Start value |
 |---|---|
 | Eye height | 9 m |
-| Walk / stride | 5 / 8 m/s, fixed speeds |
+| Walk / run | walk 3 to 12 m/s in SETUP (starts at 5); run is 1.6 times that and ends when you stop |
 | Free aim, left and right | 35 degrees each way (about at the canopy pillars) |
 | Body turn past the limit | eases in, up to 40 degrees/s; 30 degree snap turn as an option |
 | Bounce | 25 cm on the mecha, 1-2 cm on the cockpit frame (dial, down to 0), 0 on the view |
@@ -29,7 +29,7 @@ At wide angles the left hand may not reach the rifle: let it release the foregri
 | | Left: legs | Right: gun |
 |---|---|---|
 | Thumbstick | walk in any direction | turn faster |
-| Stick click | walk / stride | gun camera zoom |
+| Stick click | run (ends when you stop) | gun camera zoom |
 | Trigger | hold to lock, release for missiles | half steadies, full fires |
 | Lower button | X floodlights | A slow reload |
 | Upper button | Y radar ping | B single / burst |

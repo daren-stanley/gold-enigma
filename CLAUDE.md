@@ -8,10 +8,12 @@ Read this, then `docs/SCOPE.md`. No keys or personal details in this repo.
 - Update this file (status, next step) at the end of each session.
 
 ## Status (26 Dec 2026)
-Mockup round 2 approved. Build order step 1, the walk test, is built. Checked in a desktop browser and in a simulated Quest 3 session (IWER); **not yet tried on the headset**, so comfort and frame rate are unknown.
+Build order step 1, the walk test, is built and tried on the headset. Daren: "a beautiful first attempt", can tolerate faster walking. Done since: WALK in SETUP goes up to 12 m/s; run (left stick click, 1.6 times walk) ends when the stick is let go. The new speeds are checked in a desktop browser only.
+Not yet heard from him: FPS, bounce, turning.
 
 ## Next step
-Take Daren's headset verdict on the walk test (comfort first: bounce, turning, speed), tune, then step 2, the living cockpit.
+1. Awaiting his yes: push control. Moving the left controller forward, back or sideways from where it was gripped walks the mecha, as well as the thumbstick. Idea: SETUP row, off by default; measured in the seat frame, about 3 cm dead zone, full at about 10 cm, a haptic tick on leaving the dead zone, thumbstick wins. A new row changes the length of the saved `mechaWalk` list, so migrate it.
+2. Then step 2, the living cockpit.
 
 ## Game files
 Zero build, three.js 0.170.0 and three-mesh-bvh 0.7.8 from jsDelivr.

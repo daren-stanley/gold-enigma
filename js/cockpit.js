@@ -25,17 +25,17 @@ export const gunScreen = (s, old) => crt((g, w, h) => {
 }, 480, 600, old);
 export const setupScreen = (s, old) => crt((g, w, h) => {
   pen(g, AM); g.font = F(46); g.fillText('SETUP', 30, 66); pen(g, CY); g.font = F(28); g.textAlign = 'right'; g.fillText(s.fps + ' FPS', w - 30, 62); g.textAlign = 'left';
-  s.rows.forEach(([k, v], i) => { const y = 134 + i * 64, on = i === s.row; if (on) { g.shadowBlur = 0; g.fillStyle = 'rgba(255,193,74,.2)'; g.fillRect(16, y - 42, w - 32, 56); } pen(g, on ? AM : GR); g.font = F(36); g.fillText(k, 30, y); g.textAlign = 'right'; g.fillText(v, w - 30, y); g.textAlign = 'left'; });
+  s.rows.forEach(([k, v], i) => { const y = 122 + i * 50, on = i === s.row; if (on) { g.shadowBlur = 0; g.fillStyle = 'rgba(255,193,74,.2)'; g.fillRect(16, y - 36, w - 32, 47); } pen(g, on ? AM : GR); g.font = F(36); g.fillText(k, 30, y); g.textAlign = 'right'; g.fillText(v, w - 30, y); g.textAlign = 'left'; });
   pen(g, CY); g.font = F(28); g.fillText('Y/X  up, down', 30, 530); g.fillText('B/A  more, less', 30, 570);
 }, 480, 600, old);
-// s: { kmh, mode, legs, arms, bar }; amber marks what is working right now
+// s: { kmh, mode, legs, arms, arm, max }; arm: armour plates left of max; amber marks what is working right now
 export const bodyScreen = (s, old) => crt((g, W, H) => {
   const w = 640, LG = s.legs ? AM : GR, AR = s.arms ? AM : GR; g.save(); g.translate(-62, 40); g.scale(0.945, 1.0); g.lineWidth = 4; const P = (c, a) => { pen(g, c); g.beginPath(); a.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](...p)); g.closePath(); g.globalAlpha = 0.14; g.fill(); g.globalAlpha = 1; g.stroke(); }, S = (c, a) => { P(c, a); P(c, a.map(([x, y]) => [w - x, y])); };
   P(GR, [[300, 34], [340, 34], [352, 62], [342, 88], [320, 98], [298, 88], [288, 62]]); S(GR, [[296, 40], [276, 4], [288, 44]]); P(GR, [[256, 106], [384, 106], [396, 140], [364, 206], [340, 226], [300, 226], [276, 206], [244, 140]]); P(CY, [[300, 124], [340, 124], [332, 156], [308, 156]]);
   S(GR, [[238, 100], [186, 84], [160, 116], [168, 152], [226, 160]]); P(GR, [[172, 162], [212, 168], [204, 268], [160, 262]]); P(AR, [[468, 162], [428, 168], [436, 268], [480, 262]]);
   S(LG, [[314, 236], [262, 232], [240, 318], [296, 326]]); S(LG, [[296, 336], [238, 326], [214, 424], [232, 436], [288, 436]]); S(LG, [[288, 444], [226, 442], [192, 464], [296, 464]]); g.restore();
   g.textAlign = 'left'; g.font = F(34); pen(g, CY); g.fillText('KM/H', 24, 50); pen(g, AM); g.fillText(s.kmh, 24, 88); pen(g, CY); g.textAlign = 'right'; g.fillText('LEGS', W - 24, 50); pen(g, LG); g.fillText(s.mode, W - 24, 88);
-  for (let i = 0; i < 22; i++) { pen(g, i < s.bar * 22 ? GR : '#1c4434'); g.fillRect(24 + i * 19.8, 548, 13, 26); }
+  const n = s.max, q = (W - 48) / n; for (let i = 0; i < n; i++) { pen(g, i < s.arm ? (s.arm < n * 0.5 ? RD : s.arm < n ? AM : GR) : '#1c4434'); g.fillRect(24 + i * q, 556, q - 10, 24); } pen(g, CY); g.font = F(22); g.textAlign = 'left'; g.fillText('ARMOUR', 24, 544);
 }, 480, 600, old);
 export const pedScreen = (a, b, c, old) => crt((g, w) => { pen(g, c || CY); g.textAlign = 'center'; g.font = F(74); g.fillText(a, w / 2, 112); g.font = F(46); g.fillText(b, w / 2, 196); }, 460, 250, old);
 // ---- targets: painted plywood

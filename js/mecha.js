@@ -29,11 +29,11 @@ export class Mecha {
     if (away) A.fist.quaternion.slerp((this.q ||= new Q()).copy(A.fo.quaternion).multiply(this.flip ||= new Q().setFromAxisAngle(this.up, Math.PI)), away);
   }
   // phase: one per step; len: step length; way: walking direction, 0 ahead, left positive; gait: 0 standing, 1 full stride
-  walk(phase, len, way, gait) {
+  walk(phase, len, way, gait, sink = 0) { // sink: how far the body is down on its knees, or the feet drawn up
     const { S } = this, amp = Math.min(len / 2, STRIDE) * Math.min(1, gait * 1.4), a = S.thigh, b = S.shank;
     for (const l of this.legs) {
       const c = ((phase + (l.s > 0 ? 1 : 0)) % 2 + 2) % 2, swing = c < 1, t = swing ? smooth(c) : c - 1, f = swing ? -1 + 2 * t : 1 - 2 * t, lift = swing ? Math.sin(Math.PI * c) * (0.35 + 0.65 * Math.min(1, amp)) * Math.min(1, gait * 2) : 0, o = this.v[0].copy(l.home); // swing leg goes forward, the other carries
-      o.z -= Math.cos(way) * f * amp; o.x -= Math.sin(way) * f * amp; o.y += lift;
+      o.z -= Math.cos(way) * f * amp; o.x -= Math.sin(way) * f * amp; o.y += lift + sink;
       const sp = Math.atan2(o.x, -o.y), down = Math.hypot(o.x, o.y), D = clamp(Math.hypot(down, o.z), b - a + 0.05, a + b - 0.002), dirA = Math.atan2(-o.z, down), hip = Math.acos(clamp((a * a + D * D - b * b) / (2 * a * D), -1, 1)), kn = Math.acos(clamp((a * a + b * b - D * D) / (2 * a * b), -1, 1));
       l.T.rotation.set(dirA + hip, 0, sp); l.K.rotation.x = -(Math.PI - kn); l.F.rotation.set(-(dirA + hip - Math.PI + kn) - (swing ? Math.sin(Math.PI * c) * 0.35 * Math.min(1, amp) : 0), 0, -sp);
     }

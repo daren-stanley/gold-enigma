@@ -1,11 +1,11 @@
 // The hunts on the dial. move: crabs patrol on rails, night: dusk scenery, limit: seconds (without it the hunt ends when all are down),
-// back: seconds until a fallen crab stands up again.
+// back: seconds until a fallen crab stands up again, fire: seconds between paint shells.
 export const HUNTS = [
   { k: 'TEST 1', name: 'WALK TEST', tip: '12 CRABS. SPARE THE WORKERS' },
-  { k: 'HARBOUR', name: 'HARBOUR RUN', tip: 'THEY MOVE. SPARE THE WORKERS', move: 1 },
-  { k: 'DUSK', name: 'DUSK SWARM', tip: '3 MINUTES. THEY KEEP COMING', move: 1, night: 1, limit: 180, back: 8 },
+  { k: 'HARBOUR', name: 'HARBOUR RUN', tip: 'THEY SHOOT BACK. KEEP MOVING', move: 1, fire: 4.5 },
+  { k: 'DUSK', name: 'DUSK SWARM', tip: '3 MINUTES. THEY KEEP COMING', move: 1, fire: 3, night: 1, limit: 180, back: 8 },
 ];
-export const POINTS = { ring: 100, body: 50, stomp: 75, missile: 50, worker: -200, par: 240, second: 5 }; // par: every second faster than this is worth 5, in hunts without a limit
+export const POINTS = { ring: 100, body: 50, stomp: 75, missile: 50, worker: -200, shell: 25, down: -300, par: 240, second: 5 }; // par: every second faster than this is worth 5, in hunts without a limit
 const COMBO = 6, TOP = 5; // seconds to the next crab, highest multiplier
 let best = {}; try { best = JSON.parse(localStorage.getItem('mechaBest')) || {}; } catch (e) { /* first visit */ }
 export class Score {

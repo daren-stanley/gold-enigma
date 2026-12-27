@@ -29,7 +29,7 @@ At wide angles the left hand may not reach the rifle: let it release the foregri
 
 | | Left: legs | Right: gun |
 |---|---|---|
-| Thumbstick | walk in any direction (or push the controller) | turn faster |
+| Thumbstick | walk in any direction (or push the controller) | sideways: turn faster; down: crouch; up: stand, then jump |
 | Stick click | run (ends when you stop) | gun camera zoom |
 | Trigger | hold to lock, release for missiles | half steadies, full fires |
 | Lower button | X floodlights | A slow reload |
@@ -41,8 +41,9 @@ At wide angles the left hand may not reach the rifle: let it release the foregri
 ## Build order
 1. **Walk test:** cockpit, port, walking, thuds, aiming with body turn, gun, 12 targets. Daren judges comfort before anything else.
 2. **Living cockpit:** levers, screens, start-up, eject. Built.
-3. **Full hunt:** scoring, radar, missiles, moving targets, dusk. Built 27 Dec 2026, to be judged on the headset.
-4. **Later:** crouch, jump, transform, targets that fire back. Reuse the cockpit in Oblivion.
+3. **Full hunt:** scoring, radar, missiles, moving targets, dusk. Built 27 Dec 2026, he says it plays nicely.
+4. **Moves and return fire:** gun camera, crouch, jump, crabs that shoot paint. Built 27 Dec 2026, to be judged on the headset. Still to do: transform (mockup first).
+5. **Later:** reuse the cockpit in Oblivion.
 
 ## Technical notes
 - three.js 0.170.0, no build step, like Oblivion and SlidewaysPocketGarage.

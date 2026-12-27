@@ -9,13 +9,13 @@ canvas{display:block;touch-action:none}
 button{font:700 18px system-ui,sans-serif;border:0;border-radius:12px;padding:15px 26px;color:#14161d;background:#ffc14a}button.b{background:#2c4470;color:#fff}button:disabled{opacity:.5}
 #pad{display:none}#pad.on{display:block}#stick{position:fixed;left:22px;bottom:calc(26px + env(safe-area-inset-bottom));width:124px;height:124px;border-radius:50%;background:rgba(20,24,36,.4);touch-action:none}#knob{position:absolute;left:37px;top:37px;width:50px;height:50px;border-radius:50%;background:#6fd3ff}
 #fire{position:fixed;right:26px;bottom:calc(38px + env(safe-area-inset-bottom));width:92px;height:92px;border-radius:50%;padding:0;background:#d22f27;color:#fff;touch-action:none}
-#side{position:fixed;right:18px;bottom:calc(146px + env(safe-area-inset-bottom));display:grid;gap:10px}#side button{font-size:14px;padding:12px 8px;min-width:76px;background:rgba(20,24,36,.62);color:#f4f6fa;touch-action:none}#side #lock{background:#d9682a}
+#side{position:fixed;right:18px;bottom:calc(146px + env(safe-area-inset-bottom));display:grid;gap:8px;grid-template-columns:1fr 1fr}#side #lock{grid-column:2}#side button{font-size:14px;padding:12px 8px;min-width:76px;background:rgba(20,24,36,.62);color:#f4f6fa;touch-action:none}#side #lock{background:#d9682a}
 #err{position:fixed;left:12px;right:12px;top:12px;padding:10px;border-radius:8px;background:#8c1f1f;font:13px/1.4 monospace;white-space:pre-wrap;display:none;z-index:9}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.8/build/index.module.js"}}</script>
 </head><body>
 <div id="card"><h1>Kestrel harbour hunt</h1><p id="msg">Loading the port…</p><button id="vr" disabled>Enter VR</button><button id="flat" class="b" disabled>Look around here</button></div>
-<div id="pad"><div id="stick"><div id="knob"></div></div><div id="side"><button id="hunt">HUNT</button><button id="light">LIGHT</button><button id="ping">RADAR</button><button id="lock">LOCK</button></div><button id="fire">FIRE</button></div><div id="err"></div>
+<div id="pad"><div id="stick"><div id="knob"></div></div><div id="side"><button id="zoom">ZOOM</button><button id="jump">JUMP</button><button id="duck">DUCK</button><button id="hunt">HUNT</button><button id="light">LIGHT</button><button id="ping">RADAR</button><button id="lock">LOCK</button></div><button id="fire">FIRE</button></div><div id="err"></div>
 <script>
 const showErr=e=>{const x=document.getElementById('err');x.style.display='block';x.textContent=(e&&(e.stack||e.message))||String(e)};
 addEventListener('error',e=>showErr(e.error||e.message));addEventListener('unhandledrejection',e=>showErr(e.reason));

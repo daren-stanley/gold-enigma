@@ -7,15 +7,22 @@ Read this, then `docs/SCOPE.md`. No keys or personal details in this repo.
 - Remind him when a new chat would save tokens.
 - Update this file (status, next step) at the end of each session.
 
-## Status (27 Dec 2026)
-Built, merged, checked in a simulated Quest 3 and on a phone-sized page, **not yet on the headset**: the Kestrel, the one-seat cockpit and step 3, the full hunt.
-His verdicts so far: walk test "a beautiful first attempt", tolerates faster walking; pushing the controller to walk "worked perfectly" (now on by default).
-Not yet heard from him: FPS, bounce, turning, lever reach. About 90-100 draws and 190k triangles per eye.
+## Status (27 Dec 2026, evening)
+On the headset he has played everything up to step 3: "everything so far plays nicely". His fixes are in: warm-up 1 s longer, glass starts almost black and clears, eject no longer throws.
+Built and merged, checked in the simulator, **not yet on the headset**: gun camera, crouch, jump, crabs that shoot back.
+Not yet heard from him: FPS numbers (dusk with floodlight and gun camera on is now the heaviest).
 
 ## Next step
-Take his headset verdict: cockpit size and reach, looking down, FPS (dusk with the floodlight is the heaviest), missiles, dial, scores. Tune.
-Then: gun camera zoom (right stick click, not built), and step 4 (crouch, jump, transform to WADDLE and jet, targets that fire back).
+Take his headset verdict on the four new things: jump comfort and height, crab fire rate, gun camera sharpness and FPS. Tune.
+Then the last part of step 4: transform to WADDLE and jet. It needs a mockup and his approval first (the tub swings, screens and controls move, and the port needs room to fly).
 Open question for him: he once asked to see the head from below when looking up. The approved Kestrel cockpit has a solid roof, so the head is hidden. A roof window would be a change in Oblivion.
+
+## Step 4 so far (Claude's choices, Daren may change them)
+- `js/glass.js`: `Glass` (tint that follows `G.boot`, paint splats beside the line of aim) and `Scope` (gun camera: right stick click, 3x, drawn every second frame into a target set up like the headset's own, so shaders are not built twice). The cockpit must be hidden in the picture: list in `gunCam`.
+- Crouch and jump: `legs()`, right stick down crouches, up stands, up again jumps. `G.air` soles above ground, `G.duck` and `G.dip` body sunk on its knees, `mecha.walk(..., sink)`. `over()` stops him drifting into or on top of things, `jump()` lowers the jump under a roof. Landing within 7 m of a crab stomps it. Running stands him up. Even crouched the mecha is far taller than the real 6.2 m doors, so `js/doors.js` stays.
+- `js/shells.js`: crabs in plain sight, ahead of him and 14 to 105 m away flash red for 0.9 s, then lob a slow paint shell at where he stands. Harbour Run every 4.5 s, Dusk Swarm every 3 s (`fire` in `js/hunts.js`), Walk Test never. Shells can be shot down (+25).
+- Armour 5, one plate back after 12 s without a hit. At 0: -300 and the cockpit restarts by itself (`G.down`). SETUP: JUMP height, CRAB FIRE on or off.
+- XR rule: never end the session inside a frame (`leave()`), three.js then reads `detectedPlanes` from a dead frame and throws. The getter is also switched off at the top of `js/main.js`.
 
 ## The mecha comes from Oblivion (agreed with Daren, 27 Dec 2026)
 This repo owns the cockpit, port, walking and hunt. The Kestrel and the cel-shading kit are owned by daren-stanley/Oblivion, folder `kestrel/`.
@@ -36,7 +43,7 @@ This repo owns the cockpit, port, walking and hunt. The Kestrel and the cel-shad
 
 ## Living cockpit (step 2), in `js/main.js`
 - `ctl` lists what can be grabbed: loading lever, power lever, eject handle. Squeeze within `r` of a handle takes it, anywhere else takes the stick. Levers follow how far the hand moved since the squeeze (`TUNE.throw`), so a short reach is enough. `I.grip` = holding a stick, `I.hold` = that and powered up.
-- Each session starts cold. `power()` and `boot()`: screens light left to right, then the display, live after `TUNE.boot` seconds. Pulling the red lever back shuts down.
+- Each session starts cold. `power()` and `boot()`: screens light left to right, then the display, live after `TUNE.boot` seconds (3.4). Pulling the red lever back shuts down.
 - Loading lever: 0.35 s reload instead of 2.2. Eject: pull and hold 1.5 s, white-out, leaves VR and resets the hunt.
 - Looked-at screen gets an amber edge. Map: Y/X zoom (not A/B, so reload always works). Right screen: SETUP, otherwise live speed and legs. A/B on the left screen are the usual reload and burst.
 - PUSH WALK in SETUP, on by default: `push()`. New SETUP rows go at the end of `ROWS`.
@@ -54,7 +61,6 @@ Zero build, three.js 0.170.0 and three-mesh-bvh 0.7.8 from jsDelivr.
 ## Decided while building (Claude's choices, Daren may change them)
 - Looking down at the right-hand screen turns it into a SETUP page (Y/X row, B/A value; remembered). It shows FPS. Hold Y for 1.2 s to recentre the seat.
 - Gun: 30 rounds, burst of 3 or single, 2.2 s reload. A crab falls to one ring hit or three body hits; walking into one counts. A worker costs 10 s.
-- Not built yet: gun camera zoom.
 
 ## Tests
 `tools/xr-test.mjs` plays it in a simulated Quest 3, `tools/shot.mjs` takes pictures from any spot. Setup in their first lines.

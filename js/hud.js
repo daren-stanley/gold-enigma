@@ -50,11 +50,11 @@ export class Hud {
     const legs = this.legs = new THREE.Group(); legs.position.set(700, 340, 0); legs.scale.set(1, 0.42, 1); glass.add(legs); legs.add(mesh([{ l: arc(105), w: 6 }])); this.arrow = mesh([{ l: [[0, 150], [30, 96], [-30, 96]], fill: 1 }]); legs.add(this.arrow);
     this.feet = [-1, 1].map((s) => { const foot = arc(1, 0, Math.PI * 2, 20).map(([x, y]) => [x * 17 + s * 30, y * 44]), a = mesh([{ l: foot, w: 5 }]), b = mesh([{ l: foot, fill: 1 }]); legs.add(a, b); return b; });
     // reticle (where the gun really points), pointer dot, turn arrows
-    const ret = this.ret = new THREE.Group(); root.add(ret); const cross = [0, 1, 2, 3].map((k) => { const a = k * Math.PI / 2; return { l: [[Math.cos(a) * 48, Math.sin(a) * 48], [Math.cos(a) * 92, Math.sin(a) * 92]], w: 4.5 }; });
-    ret.add(mesh([{ l: arc(62), w: 5 }, ...cross, { l: arc(5, 0, Math.PI * 2, 10), fill: 1 }]));
-    this.ammo = mesh([{ l: arc(122, -0.55, 0.55, 30), w: 14, butt: 1 }]); this.ammoN = 30 * 6; ret.add(this.ammo); const ab = mesh([{ l: arc(122, -0.55, 0.55, 20), w: 3 }]); ret.add(ab);
+    const ret = this.ret = new THREE.Group(); root.add(ret); this.wide = new THREE.Group(); ret.add(this.wide); const cross = [0, 1, 2, 3].map((k) => { const a = k * Math.PI / 2; return { l: [[Math.cos(a) * 48, Math.sin(a) * 48], [Math.cos(a) * 92, Math.sin(a) * 92]], w: 4.5 }; });
+    ret.add(this.cross = mesh([{ l: arc(62), w: 5 }, ...cross, { l: arc(5, 0, Math.PI * 2, 10), fill: 1 }]));
+    this.ammo = mesh([{ l: arc(122, -0.55, 0.55, 30), w: 14, butt: 1 }]); this.ammoN = 30 * 6; this.wide.add(this.ammo); const ab = mesh([{ l: arc(122, -0.55, 0.55, 20), w: 3 }]); this.wide.add(ab);
     this.dot = mesh([{ l: arc(13, 0, Math.PI * 2, 16), w: 5, c: AMBER }]); root.add(this.dot);
-    this.turn = [-1, 1].map((s) => { const g = new THREE.Group(); for (let k = 0; k < 3; k++) { const x = s * (170 + k * 44); g.add(mesh([{ l: [[x - s * 18, 44], [x + s * 16, 0], [x - s * 18, -44]], w: 11, c: AMBER }])); } ret.add(g); return g; });
+    this.turn = [-1, 1].map((s) => { const g = new THREE.Group(); for (let k = 0; k < 3; k++) { const x = s * (170 + k * 44); g.add(mesh([{ l: [[x - s * 18, 44], [x + s * 16, 0], [x - s * 18, -44]], w: 11, c: AMBER }])); } this.wide.add(g); return g; });
     // brackets round the crabs, crossed ring round the workers
     const br = []; for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) br.push({ l: [[i, j * 0.68], [i, j], [i * 0.68, j]].map(([x, y]) => [x * 100, y * 100]), w: 7, c: 0xffffff });
     const inst = (list, n) => { const o = new THREE.InstancedMesh(strokes(list), M, n); o.frustumCulled = false; o.renderOrder = 19; o.count = 0; return o; };
@@ -68,8 +68,8 @@ export class Hud {
     const px = 44 / (7.5 * Math.PI / 180), off = ((h.yaw * px) % 2112 + 2112) % 2112; const tx = off > 1056 ? off - 2112 : off; this.tape.position.x = tx; this.off.value = tx;
     ['N', 'NW', 'W', 'SW', 'S', 'SE', 'E', 'NE'].forEach((n, i) => { let x = -i * 264 + off; x = ((x + 1056) % 2112 + 2112) % 2112 - 1056; if (h.on && Math.abs(x) < 500) put(n, x, 518, 40); });
     if (h.on) put(h.time, 700, 490, 48); if (h.on)  { put(h.total ? String(h.hits).padStart(2, '0') + '/' + h.total : h.hits + ' DOWN', 700, 425, h.total ? 62 : 48); put(h.score, -700, 490, 62); put('SCORE', -700, 540, 30); if (h.combo > 1) put('X' + h.combo, -700, 420, 56, AMBER); if (h.locks) put(h.locks + ' LOCKED', 0, -330, 44, 0xff8a2a); } this.glass.visible = h.on;
-    this.arrow.visible = h.moving; this.arrow.rotation.z = h.legs; this.feet[0].visible = h.foot < 0; this.feet[1].visible = h.foot > 0; if (h.stride) put('RUN', 700, 262, 30, AMBER);
-    this.aimAt(this.ret, h.gun, h.dist); this.aimAt(this.dot, h.ptr, h.dist); this.ret.visible = this.dot.visible = h.armed;
+    this.arrow.visible = h.moving; this.arrow.rotation.z = h.legs; this.feet[0].visible = h.foot < 0; this.feet[1].visible = h.foot > 0; if (h.stride || h.low) put(h.low ? 'LOW' : 'RUN', 700, 262, 30, AMBER); if (h.on && h.arm < h.armMax) put('ARMOUR ' + h.arm, -700, 350, 40, h.arm < 3 ? RED : AMBER); if (h.on && h.soon < 2.5 && (h.t * 5) % 1 < 0.7) put('INCOMING', 0, 350, 44, RED);
+    this.aimAt(this.ret, h.gun, h.dist); this.aimAt(this.dot, h.ptr, h.dist); this.ret.visible = h.armed; this.dot.visible = h.armed && !h.zoom; this.cross.visible = !h.zoom; this.wide.scale.setScalar(h.zoom ? 2 : 1);
     this.ammo.geometry.setDrawRange(180, Math.max(0, Math.round(30 * h.ammo)) * 6);
     this.turn[0].visible = h.turn > 0.02; this.turn[1].visible = h.turn < -0.02; for (const g of this.turn) g.children.forEach((c, k) => { c.visible = (h.t * 5 - k + 30) % 3 < 2; });
     if (h.msg) put(h.msg, 0, 262, 56, h.msgC ?? AMBER); if (h.sub) put(h.sub, 0, 206, 34, h.msgC ?? AMBER);
@@ -79,7 +79,7 @@ export class Hud {
   aimAt(o, d, dist) { o.position.copy(d).multiplyScalar(dist); o.quaternion.setFromUnitVectors(this.o.up.set(0, 0, -1), d); this.o.up.set(0, 1, 0); o.scale.setScalar(dist * UNIT); }
   marks(list, kind, eye, camQ) { // world space
     const m = [this.br, this.no, this.lock][kind], o = this.o; let n = 0; const c = this._c ||= new THREE.Color();
-    for (const t of list) { if (n >= m.instanceMatrix.count) break; const d = t.c.distanceTo(eye); o.position.copy(t.c); o.lookAt(eye); o.scale.setScalar(Math.max(t.r, d * 0.028) / 100); o.updateMatrix(); m.setMatrixAt(n, o.matrix); if (!kind) m.setColorAt(n, c.set(t.hot ? AMBER : t.seen ? GREEN : ICE)); n++; }
+    for (const t of list) { if (n >= m.instanceMatrix.count) break; const d = t.c.distanceTo(eye); o.position.copy(t.c); o.lookAt(eye); o.scale.setScalar(Math.max(t.r, d * 0.028) / 100); o.updateMatrix(); m.setMatrixAt(n, o.matrix); if (!kind) m.setColorAt(n, c.set(t.wind > 0 ? (t.wind * 8 % 1 < 0.6 ? RED : 0xffffff) : t.hot ? AMBER : t.seen ? GREEN : ICE)); n++; }
     m.count = n; m.instanceMatrix.needsUpdate = true; if (!kind && m.instanceColor) m.instanceColor.needsUpdate = true;
   }
 }

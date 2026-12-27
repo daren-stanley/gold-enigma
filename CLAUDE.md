@@ -14,6 +14,13 @@ Not yet heard from him: FPS, bounce, turning, how the new speeds feel.
 ## Next step
 Take his verdict on the walk speeds and on step 2 (lever reach first), tune, then step 3, the full hunt (hunt dial, scoring, radar, missiles, moving targets, dusk).
 
+## The mecha comes from Oblivion (agreed with Daren, 27 Dec 2026)
+This repo owns the cockpit, port, walking and hunt. The mecha (the Kestrel: head, arms, rifle, body, legs, transformation) and the
+cel-shading kit are owned by daren-stanley/Oblivion, folder `kestrel/`. Don't restyle `mechaParts()` or `head()` here any more.
+Once the Kestrel is approved and built there, copy `kestrel/` in with a small script and swap out both functions. Never edit the copy.
+Its head sits 0.6 m lower and 0.3 m further back than ours: check the view up through the canopy.
+Later, Oblivion copies this cockpit for its own mecha view, so keep `js/cockpit.js` free of port and hunt code.
+
 ## Living cockpit (step 2), in `js/main.js`
 - `ctl` lists what can be grabbed: loading lever, power lever, eject handle. Squeeze within `r` of a handle takes it, anywhere else takes the stick. Levers follow how far the hand moved since the squeeze (`TUNE.throw`), so a short reach is enough. `I.grip` = holding a stick, `I.hold` = that and powered up.
 - Each session starts cold. `power()` and `boot()`: screens light left to right, then the display, live after `TUNE.boot` seconds. Pulling the red lever back shuts down.

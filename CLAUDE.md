@@ -20,7 +20,7 @@ cel-shading kit are owned by daren-stanley/Oblivion, folder `kestrel/`. Don't re
 Once the Kestrel is approved and built there, copy `kestrel/` in with a small script and swap out both functions. Never edit the copy.
 **Cockpit change coming (his idea, 27 Dec 2026; mockup not yet approved):** the cockpit here is 1.4 m wide, far too big for one pilot. The new one is 0.95 m
 inside and hangs nose-down in the chest, with the seat level and a tall window down to the feet; the screens sit beside the knees. Sketch: Oblivion
-`mockups/kestrel/seat.js`. Hold big cockpit work (new levers, dial) until he approves it. Eye height becomes about 8.6 m, and the rifle is aimed one-handed.
+`mockups/kestrel/seat.js`. Hold big cockpit work (new levers, dial) until he approves it. Eye height becomes about 8.2 m, and the rifle is aimed one-handed.
 Later, Oblivion copies this cockpit for its own mecha view, so keep `js/cockpit.js` free of port and hunt code.
 
 ## Living cockpit (step 2), in `js/main.js`

@@ -1,6 +1,6 @@
 # Mecha cockpit hunt: scope
 
-WebXR game for Meta Quest 3S. The player sits in the cockpit of a 12 m mecha, walks it round a container port and shoots plywood targets. No menus: the cockpit is the menu. Working title only.
+WebXR game for Meta Quest 3S. The player sits in the one-seat cockpit of a Kestrel (shared with Oblivion), walks it round a container port and shoots plywood targets. No menus: the cockpit is the menu. Working title only.
 
 ## Decided by Daren
 - Fully immersive, seated play. No wrist menu; HUD and cockpit controls are the real controls.
@@ -8,12 +8,13 @@ WebXR game for Meta Quest 3S. The player sits in the cockpit of a 12 m mecha, wa
 - Cockpit: fighter-jet mood, not toy-like. Our own layout, no direct copies. Two pillars stretching overhead like a canopy; no "ears" on the dash. Looking up shows the mecha's head from below.
 - The mecha holds the gun in its hands. The arms point it wherever the pointer goes; past the view limit the body turns to keep the pointer in view.
 - Walking: subtle bounce and loud thuds, but the pilot's view stays level with the horizon and heavily damped.
+- 27 Dec 2026: the Kestrel is the mecha; cockpit sized for one pilot, hanging nose-down with the seat level, so he can look down without leaning.
 - Targets: plywood crab enemies with scoring rings, plus dock workers you must not shoot.
 
 ## Proposed, to tune on the headset
 | Item | Start value |
 |---|---|
-| Eye height | 9 m |
+| Eye height | 7.9 m, set by the Kestrel |
 | Walk / run | walk 3 to 12 m/s in SETUP (starts at 5); run is 1.6 times that and ends when you stop |
 | Free aim, left and right | 35 degrees each way (about at the canopy pillars) |
 | Body turn past the limit | eases in, up to 40 degrees/s; 30 degree snap turn as an option |
@@ -28,7 +29,7 @@ At wide angles the left hand may not reach the rifle: let it release the foregri
 
 | | Left: legs | Right: gun |
 |---|---|---|
-| Thumbstick | walk in any direction (option: push the controller) | turn faster |
+| Thumbstick | walk in any direction (or push the controller) | turn faster |
 | Stick click | run (ends when you stop) | gun camera zoom |
 | Trigger | hold to lock, release for missiles | half steadies, full fires |
 | Lower button | X floodlights | A slow reload |
@@ -39,8 +40,8 @@ At wide angles the left hand may not reach the rifle: let it release the foregri
 
 ## Build order
 1. **Walk test:** cockpit, port, walking, thuds, aiming with body turn, gun, 12 targets. Daren judges comfort before anything else.
-2. **Living cockpit:** levers, screens, start-up, eject.
-3. **Full hunt:** scoring, radar, missiles, moving targets, dusk.
+2. **Living cockpit:** levers, screens, start-up, eject. Built.
+3. **Full hunt:** scoring, radar, missiles, moving targets, dusk. Built 27 Dec 2026, to be judged on the headset.
 4. **Later:** crouch, jump, transform, targets that fire back. Reuse the cockpit in Oblivion.
 
 ## Technical notes

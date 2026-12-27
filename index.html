@@ -15,7 +15,7 @@ button{font:700 18px system-ui,sans-serif;border:0;border-radius:12px;padding:15
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.8/build/index.module.js"}}</script>
 </head><body>
 <div id="card"><h1>Kestrel harbour hunt</h1><p id="msg">Loading the port…</p><button id="vr" disabled>Enter VR</button><button id="flat" class="b" disabled>Look around here</button></div>
-<div id="pad"><div id="stick"><div id="knob"></div></div><div id="side"><button id="zoom">ZOOM</button><button id="jump">JUMP</button><button id="duck">DUCK</button><button id="hunt">HUNT</button><button id="light">LIGHT</button><button id="ping">RADAR</button><button id="lock">LOCK</button></div><button id="fire">FIRE</button></div><div id="err"></div>
+<div id="pad"><div id="stick"><div id="knob"></div></div><div id="side"><button id="zoom">ZOOM</button><button id="jump">UP</button><button id="duck">DOWN</button><button id="hunt">HUNT</button><button id="light">LIGHT</button><button id="ping">RADAR</button><button id="lock">LOCK</button></div><button id="fire">FIRE</button></div><div id="err"></div>
 <script>
 const showErr=e=>{const x=document.getElementById('err');x.style.display='block';x.textContent=(e&&(e.stack||e.message))||String(e)};
 addEventListener('error',e=>showErr(e.error||e.message));addEventListener('unhandledrejection',e=>showErr(e.reason));

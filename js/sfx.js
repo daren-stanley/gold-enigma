@@ -10,7 +10,9 @@ export class Sfx {
     // sea wind, and the machine's hum that rises with turning and walking
     const w = this.loop(260, 'lowpass', 0.05), h = this.hum = a.createGain(); void w; h.gain.value = 0.02; h.connect(this.out); this.osc = [55, 110.6, 221].map((f, i) => { const o = a.createOscillator(), g = a.createGain(); o.type = i ? 'triangle' : 'sawtooth'; o.frequency.value = f; g.gain.value = [0.5, 0.6, 0.18][i]; o.connect(g).connect(h); o.start(); return [o, f]; });
     const s = this.servoG = a.createGain(); s.gain.value = 0; const sf = a.createBiquadFilter(); sf.type = 'bandpass'; sf.frequency.value = 900; sf.Q.value = 2; this.servoO = a.createOscillator(); this.servoO.type = 'sawtooth'; this.servoO.frequency.value = 240; this.servoO.connect(sf).connect(s).connect(this.out); this.servoO.start();
+    this.boostG = this.loop(420, 'lowpass', 0);
   }
+  boost(k) { if (this.a) this.boostG.gain.setTargetAtTime(k * 0.4, this.a.currentTime, 0.25); }
   loop(f, type, vol) { const a = this.a, s = a.createBufferSource(), l = a.createBiquadFilter(), g = a.createGain(); s.buffer = this.noise; s.loop = true; l.type = type; l.frequency.value = f; g.gain.value = vol; s.connect(l).connect(g).connect(this.out); s.start(); return g; }
   bus(vol, pan = 0, echo = 0) { const a = this.a, g = a.createGain(), p = a.createStereoPanner(); g.gain.value = vol; p.pan.value = Math.max(-1, Math.min(1, pan)); g.connect(p).connect(this.out); if (echo) { const e = a.createGain(); e.gain.value = echo; g.connect(e).connect(this.echo); } return g; }
   tone(to, f0, f1, t, dur, vol, type = 'sine') { const a = this.a, o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0008, t + dur); o.connect(g).connect(to); o.start(t); o.stop(t + dur + 0.02); }

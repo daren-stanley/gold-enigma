@@ -68,11 +68,11 @@ export class Hud {
     const px = 44 / (7.5 * Math.PI / 180), off = ((h.yaw * px) % 2112 + 2112) % 2112; const tx = off > 1056 ? off - 2112 : off; this.tape.position.x = tx; this.off.value = tx;
     ['N', 'NW', 'W', 'SW', 'S', 'SE', 'E', 'NE'].forEach((n, i) => { let x = -i * 264 + off; x = ((x + 1056) % 2112 + 2112) % 2112 - 1056; if (h.on && Math.abs(x) < 500) put(n, x, 518, 40); });
     if (h.on) put(h.time, 700, 490, 48); if (h.on)  { put(h.total ? String(h.hits).padStart(2, '0') + '/' + h.total : h.hits + ' DOWN', 700, 425, h.total ? 62 : 48); put(h.score, -700, 490, 62); put('SCORE', -700, 540, 30); if (h.combo > 1) put('X' + h.combo, -700, 420, 56, AMBER); if (h.locks) put(h.locks + ' LOCKED', 0, -330, 44, 0xff8a2a); } this.glass.visible = h.on;
-    this.arrow.visible = h.moving; this.arrow.rotation.z = h.legs; this.feet[0].visible = h.foot < 0; this.feet[1].visible = h.foot > 0; if (h.stride || h.low) put(h.low ? 'LOW' : 'RUN', 700, 262, 30, AMBER); if (h.on && h.arm < h.armMax) put('ARMOUR ' + h.arm, -700, 350, 40, h.arm < 3 ? RED : AMBER); if (h.on && h.soon < 2.5 && (h.t * 5) % 1 < 0.7) put('INCOMING', 0, 350, 44, RED);
+    this.arrow.visible = h.moving; this.arrow.rotation.z = h.legs; this.feet[0].visible = h.foot < 0; this.feet[1].visible = h.foot > 0; if (h.on && h.alt >= 0) put('UP ' + h.alt.toFixed(1) + ' M', 700, 262, 34, AMBER); else if (h.stride || h.low) put(h.low ? 'LOW' : 'RUN', 700, 262, 30, AMBER); if (h.on && h.arm < h.armMax) put('ARMOUR ' + h.arm, -700, 350, 40, h.arm < 3 ? RED : AMBER); if (h.on && h.soon < 2.5 && (h.t * 5) % 1 < 0.7) put('INCOMING', 0, 350, 44, RED);
     this.aimAt(this.ret, h.gun, h.dist); this.aimAt(this.dot, h.ptr, h.dist); this.ret.visible = h.armed; this.dot.visible = h.armed && !h.zoom; this.cross.visible = !h.zoom; this.wide.scale.setScalar(h.zoom ? 2 : 1);
     this.ammo.geometry.setDrawRange(180, Math.max(0, Math.round(30 * h.ammo)) * 6);
     this.turn[0].visible = h.turn > 0.02; this.turn[1].visible = h.turn < -0.02; for (const g of this.turn) g.children.forEach((c, k) => { c.visible = (h.t * 5 - k + 30) % 3 < 2; });
-    if (h.msg) put(h.msg, 0, 262, 56, h.msgC ?? AMBER); if (h.sub) put(h.sub, 0, 206, 34, h.msgC ?? AMBER);
+    if (h.msg) put(h.msg, 0, 262, 56, h.msgC ?? AMBER); if (h.sub) put(h.sub, 0, 206, 34, h.msgC ?? AMBER); if (h.foot2) put(h.foot2, 0, 158, 34, AMBER);
     for (const g of h.tags) { const f = Math.hypot(g.p.x, g.p.z) || 1; this.r.set(-g.p.z / f, 0, g.p.x / f); T.add(Math.round(g.d), this.p.copy(g.p).addScaledVector(this.r, g.r * 1.15), this.r, Y, g.d * UNIT * 40, g.hot ? AMBER : g.seen ? GREEN : ICE, -1); }
     T.end();
   }

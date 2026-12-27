@@ -9,6 +9,7 @@ WebXR game for Meta Quest 3S. The player sits in the one-seat cockpit of a Kestr
 - The mecha holds the gun in its hands. The arms point it wherever the pointer goes; past the view limit the body turns to keep the pointer in view.
 - Walking: subtle bounce and loud thuds, but the pilot's view stays level with the horizon and heavily damped.
 - 27 Dec 2026: the Kestrel is the mecha; cockpit sized for one pilot, hanging nose-down with the seat level, so he can look down without leaning.
+- 27 Dec 2026: no jump, it made him nauseous. A slow up and down hover on boosters instead.
 - Targets: plywood crab enemies with scoring rings, plus dock workers you must not shoot.
 
 ## Proposed, to tune on the headset
@@ -29,11 +30,11 @@ At wide angles the left hand may not reach the rifle: let it release the foregri
 
 | | Left: legs | Right: gun |
 |---|---|---|
-| Thumbstick | walk in any direction (or push the controller) | sideways: turn faster; down: crouch; up: stand, then jump |
+| Thumbstick | walk in any direction (or push the controller) | sideways: turn faster; down: crouch; up: stand, then hold to rise on boosters; let go to hover, down to sink |
 | Stick click | run (ends when you stop) | gun camera zoom |
 | Trigger | hold to lock, release for missiles | half steadies, full fires |
 | Lower button | X floodlights | A slow reload |
-| Upper button | Y radar ping | B single / burst |
+| Upper button | Y radar ping | B single / burst; before and after a hunt: next hunt |
 
 **Glance (systems).** Look down at a screen (weapons, map, damage): it gets an amber edge. Map: Y/X zoom. Right-hand screen: SETUP, with Y/X and B/A.
 **Reach (big actions).** Let go and grab: loading lever (fast reload), power lever (start), hunt dial, eject handle (pull and hold to exit).
@@ -42,7 +43,7 @@ At wide angles the left hand may not reach the rifle: let it release the foregri
 1. **Walk test:** cockpit, port, walking, thuds, aiming with body turn, gun, 12 targets. Daren judges comfort before anything else.
 2. **Living cockpit:** levers, screens, start-up, eject. Built.
 3. **Full hunt:** scoring, radar, missiles, moving targets, dusk. Built 27 Dec 2026, he says it plays nicely.
-4. **Moves and return fire:** gun camera, crouch, jump, crabs that shoot paint. Built 27 Dec 2026, to be judged on the headset. Still to do: transform (mockup first).
+4. **Moves and return fire:** gun camera, crouch, hover (was a jump), crabs that shoot paint. Built 27 Dec 2026, to be judged on the headset. Still to do: transform (mockup first).
 5. **Later:** reuse the cockpit in Oblivion.
 
 ## Technical notes

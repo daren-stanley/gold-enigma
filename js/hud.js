@@ -4,7 +4,7 @@ import * as THREE from 'three';
 export const GREEN = 0x7dffae, AMBER = 0xffcf5a, RED = 0xff6a52, ICE = 0x6fd3ff, UNIT = 1.5 / 2048 / 0.95; // one mockup pixel, as an angle
 const GLASS = 1.5;
 const patch = (m) => { m.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>\ngl_Position.z = (projectionMatrix[2][2] * -${GLASS} + projectionMatrix[3][2]) / ${GLASS} * gl_Position.w;`); }; m.customProgramCacheKey = () => 'glass'; return m; };
-const mat = () => patch(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+const mat = () => patch(new THREE.MeshBasicMaterial({ fog: false, vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
 const M = mat();
 // strokes: list of { l: [[x, y], ...], w, c, close, fill }, x right and y up, in mockup pixels
 export function strokes(list, scale = 1) {
@@ -59,7 +59,7 @@ export class Hud {
     const br = []; for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) br.push({ l: [[i, j * 0.68], [i, j], [i * 0.68, j]].map(([x, y]) => [x * 100, y * 100]), w: 7, c: 0xffffff });
     const inst = (list, n) => { const o = new THREE.InstancedMesh(strokes(list), M, n); o.frustumCulled = false; o.renderOrder = 19; o.count = 0; return o; };
     this.br = inst(br, maxT); for (let i = 0; i < maxT; i++) this.br.setColorAt(i, new THREE.Color(GREEN)); this.no = inst([{ l: arc(100, 0, Math.PI * 2, 32), w: 9, c: RED }, { l: [[-70, 70], [70, -70]], w: 9, c: RED }], maxW);
-    this.lock = inst([{ l: [[0, 135], [135, 0], [0, -135], [-135, 0]], close: 1, w: 12, c: 0xff8a2a }], 8); this.text = new Text(220); this.world = new THREE.Group(); this.world.add(this.br, this.no, this.lock); root.add(this.text.o);
+    this.lock = inst([{ l: [[0, 135], [135, 0], [0, -135], [-135, 0]], close: 1, w: 12, c: 0xff8a2a }], 8); this.text = new Text(260); this.world = new THREE.Group(); this.world.add(this.br, this.no, this.lock); root.add(this.text.o);
     this.X = new V(1, 0, 0); this.Y = new V(0, 1, 0); this.p = new V(); this.r = new V(); this.u = new V(); this.o = new THREE.Object3D();
   }
   // h: everything the glass shows this frame. Directions are in the cockpit frame.
@@ -67,7 +67,7 @@ export class Hud {
     const T = this.text, X = this.X, Y = this.Y, put = (s, x, y, size, c = GREEN, a = 0) => T.add(s, this.p.set(x * S, y * S, -FAR), X, Y, size * S, c, a); T.begin();
     const px = 44 / (7.5 * Math.PI / 180), off = ((h.yaw * px) % 2112 + 2112) % 2112; const tx = off > 1056 ? off - 2112 : off; this.tape.position.x = tx; this.off.value = tx;
     ['N', 'NW', 'W', 'SW', 'S', 'SE', 'E', 'NE'].forEach((n, i) => { let x = -i * 264 + off; x = ((x + 1056) % 2112 + 2112) % 2112 - 1056; if (h.on && Math.abs(x) < 500) put(n, x, 518, 40); });
-    if (h.on) put(h.time, 700, 490, 48); if (h.on)  { put(h.total ? String(h.hits).padStart(2, '0') + '/' + h.total : h.hits + ' DOWN', 700, 425, h.total ? 62 : 48); put(h.score, -700, 490, 62); put('SCORE', -700, 540, 30); if (h.combo > 1) put('X' + h.combo, -700, 420, 56, AMBER); if (h.locks) put(h.locks + ' LOCKED', 0, -330, 44, 0xff8a2a); } this.glass.visible = h.on;
+    if (h.on && h.mark) { const mx = Math.atan2(Math.sin(h.yaw - h.mark.yaw), Math.cos(h.yaw - h.mark.yaw)) * px, cx = Math.max(-480, Math.min(480, mx)); put(h.mark.text, cx, 388, 36, AMBER); } if (h.on) put(h.time, 700, 490, 48); if (h.on)  { put(h.aim || (h.total ? String(h.hits).padStart(2, '0') + '/' + h.total : h.hits + ' DOWN'), 700, 425, h.total && !h.aim ? 62 : 48); put(h.score, -700, 490, 62); put('SCORE', -700, 540, 30); if (h.combo > 1) put('X' + h.combo, -700, 420, 56, AMBER); if (h.locks) put(h.locks + ' LOCKED', 0, -330, 44, 0xff8a2a); } this.glass.visible = h.on;
     this.arrow.visible = h.moving; this.arrow.rotation.z = h.legs; this.feet[0].visible = h.foot < 0; this.feet[1].visible = h.foot > 0; if (h.on && h.alt >= 0) put('UP ' + h.alt.toFixed(1) + ' M', 700, 262, 34, AMBER); else if (h.stride || h.low) put(h.low ? 'LOW' : 'RUN', 700, 262, 30, AMBER); if (h.on && h.arm < h.armMax) put('ARMOUR ' + h.arm, -700, 350, 40, h.arm < 3 ? RED : AMBER); if (h.on && h.soon < 2.5 && (h.t * 5) % 1 < 0.7) put('INCOMING', 0, 350, 44, RED);
     this.aimAt(this.ret, h.gun, h.dist); this.aimAt(this.dot, h.ptr, h.dist); this.ret.visible = h.armed; this.dot.visible = h.armed && !h.zoom; this.cross.visible = !h.zoom; this.wide.scale.setScalar(h.zoom ? 2 : 1);
     this.ammo.geometry.setDrawRange(180, Math.max(0, Math.round(30 * h.ammo)) * 6);

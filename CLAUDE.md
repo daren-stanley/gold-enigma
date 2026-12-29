@@ -7,18 +7,23 @@ Read this, then `docs/SCOPE.md`. No keys or personal details in this repo.
 - Remind him when a new chat would save tokens.
 - Update this file (status, next step) at the end of each session.
 
-## Status (28 Dec 2026)
-On the headset he has played everything up to step 3: "everything so far plays nicely". His fixes are in: warm-up 1 s longer, glass starts almost black and clears, eject no longer throws.
-He tried step 4: the jump made him nauseous at once, and he could not find a way to start Dusk Swarm (the dial needs a squeeze and a wrist turn, and nothing said so).
-Fixed, checked in the simulator, **not yet on the headset**: the jump is now a slow booster hover, and B picks the hunt.
-Comfort rule from him: no quick up or down movement of the view. Crouch still drops 1.9 m in about half a second: ask him about it.
-Not yet heard from him: gun camera, crabs that shoot back.
-Not yet heard from him: FPS numbers (dusk with floodlight and gun camera on is now the heaviest).
+## Status (29 Dec 2026)
+He is still testing step 4 but said it is "good enough to add more stages". Added, played through by a bot and in the simulator, **not yet on the headset**: Akihabara (find and destroy the nest) and Haruna downhill and uphill (reach the flag).
+Comfort rule from him: no quick up or down movement of the view (a jump made him sick). On Haruna the view never rises or falls faster than about 1.9 m/s (`TUNE.climb`).
+Not yet heard from him: hover, picking hunts with B, crouch (drops 1.9 m in half a second), gun camera, crabs that shoot back, FPS.
 
 ## Next step
-Take his headset verdict: hover comfort and speed, picking hunts with B, crouch comfort, crab fire rate, gun camera sharpness and FPS. Tune.
-Then the last part of step 4: transform to WADDLE and jet. It needs a mockup and his approval first (the tub swings, screens and controls move, and the port needs room to fly).
-Open question for him: he once asked to see the head from below when looking up. The approved Kestrel cockpit has a solid roof, so the head is hidden. A roof window would be a change in Oblivion.
+Take his headset verdict on the new places: FPS in each, comfort on the slopes, how hard the nest is to find, run speed on Haruna (`run` in `js/hunts.js`), number of crabs. Then the step 4 items above.
+After that the last part of step 4: transform to WADDLE and jet. It needs a mockup and his approval first.
+Open question for him: he once asked to see the head from below when looking up. The approved Kestrel cockpit has a solid roof. A roof window would be a change in Oblivion.
+
+## Places (stages)
+- `js/stages.js`: `STAGES` (port, city, pass), loading, search tree, map picture, skies. Files are fetched when a hunt is picked and built under the blackout ("TRAVELLING"). `place`, `map`, `bvh`, `start` in `js/main.js` follow the place; `enter()` switches, `furnish()` puts out its boards.
+- A hunt in `js/hunts.js` names its `stage` and `goal`. `goal()` sets it up, `quest()` runs it, both in `js/main.js`; the nest and the flag are in `js/nest.js`.
+- Nest: 7 possible places, never the same twice running. Radar (Y) gives signal 1 to 5, a shot crab shows the way for 7 s, seeing it marks it for good. 6 eggs in a ring, two bullseyes or two missiles each; 4 guards get up again until it falls.
+- Haruna: 2.9 km, 168 m of height, day. Off the road is allowed where the slope is under 0.95; the best shortcut crosses the lower hairpins. Trees block, guardrails do not.
+- `data/city.*` and `data/pass.*` are made by `sh tools/stages.sh PATH_TO_SLIDEWAYS PATH_TO_SLIDEWAYSPOCKETGARAGE`. `tools/city-source.mjs` takes everything that belongs to the race out of a copy of the game (all barriers, medians, closures, taxi queue, hatching, start line), keeps buildings at full height and lifts the station footbridge to 13 m. Only the canal bridge parapets stay.
+- `tools/ground.mjs` makes the walk maps, `tools/spots.mjs` places crabs, people and nests (`js/spots.js`).
 
 ## Step 4 so far (Claude's choices, Daren may change them)
 - `js/glass.js`: `Glass` (tint that follows `G.boot`, paint splats beside the line of aim) and `Scope` (gun camera: right stick click, 3x, drawn every second frame into a target set up like the headset's own, so shaders are not built twice). The cockpit must be hidden in the picture: list in `gunCam`.
@@ -36,7 +41,7 @@ This repo owns the cockpit, port, walking and hunt. The Kestrel and the cel-shad
 - `js/cockpit.js`: 0.95 m wide, tub hanging nose-down, seat level, screens in one row, open glass down to the feet. Oblivion will copy it for its own mecha view: keep it free of port and hunt code.
 
 ## The full hunt (step 3)
-- `js/hunts.js`: the three hunts on the dial, points, combo, best scores (`localStorage` `mechaBest`, last hunt `mechaHunt`). Walk Test (12 still crabs), Harbour Run (they slide on rails), Dusk Swarm (3 minutes, dusk, they get up after 8 s).
+- `js/hunts.js`: the hunts on the dial, points, combo, best scores (`localStorage` `mechaBest`, last hunt `mechaHunt`). Walk Test (12 still crabs), Harbour Run (they slide on rails), Dusk Swarm (3 minutes, dusk, they get up after 8 s).
 - Button B steps through the hunts before one begins, after one ends, or while he looks down at the hunt dial (`picking()`, `nextHunt()`); the one on show starts after `TUNE.pick` seconds. The glass says so.
 - Dial: squeeze it, turn the wrist (`TUNE.detent`), let go to start. `choose()` and `swap()` do it under a short blackout.
 - Points: ring 100, body or missile 50, stomp 75, worker -200. Combo up to x5 within 6 s. Hunts without a limit add 5 for each second under 240.

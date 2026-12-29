@@ -12,6 +12,8 @@ WebXR game for Meta Quest 3S. The player sits in the one-seat cockpit of a Kestr
 - 27 Dec 2026: no jump, it made him nauseous. A slow up and down hover on boosters instead.
 - Targets: plywood crab enemies with scoring rings, plus dock workers you must not shoot.
 
+- 29 Dec 2026: more places from Slideways. Akihabara with all barriers removed: find and destroy the nest. Haruna: get from the top to the flag at the bottom, or the reverse.
+
 ## Proposed, to tune on the headset
 | Item | Start value |
 |---|---|
@@ -44,7 +46,8 @@ At wide angles the left hand may not reach the rifle: let it release the foregri
 2. **Living cockpit:** levers, screens, start-up, eject. Built.
 3. **Full hunt:** scoring, radar, missiles, moving targets, dusk. Built 27 Dec 2026, he says it plays nicely.
 4. **Moves and return fire:** gun camera, crouch, hover (was a jump), crabs that shoot paint. Built 27 Dec 2026, to be judged on the headset. Still to do: transform (mockup first).
-5. **Later:** reuse the cockpit in Oblivion.
+5. **More places:** Akihabara and Haruna. Built 29 Dec 2026, to be judged on the headset.
+6. **Later:** reuse the cockpit in Oblivion.
 
 ## Technical notes
 - three.js 0.170.0, no build step, like Oblivion and SlidewaysPocketGarage.

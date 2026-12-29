@@ -1,12 +1,12 @@
-// Copied from SlidewaysPocketGarage lib/scenery.js (data/port.bin is its scenery/yokohama3.bin); only the paths and raiseDoors differ.
+// Copied from SlidewaysPocketGarage lib/scenery.js (data/port.bin is its scenery/yokohama3.bin); only the paths, raiseDoors and the `raise` switch differ.
 // Loads a track's real Slideways scenery, baked by tools/bake_scenery.mjs (scenery/<track>.bin), as a three.js group in
 // game coordinates. Returns null if the track has no bake, so the diorama can fall back to its own simple board.
 import * as THREE from 'three';
 import { raiseDoors } from './doors.js';
 const GRAD2 = new THREE.DataTexture(new Uint8Array([150, 255]), 2, 1, THREE.RedFormat); GRAD2.minFilter = GRAD2.magFilter = THREE.NearestFilter; GRAD2.needsUpdate = true;
 
-export async function loadScenery(track, night) {
-  let buf; try { const r = await fetch('data/' + track + '.bin'); if (!r.ok) return null; buf = await r.arrayBuffer(); } catch (e) { return null; }
+export async function loadScenery(track, night, raise = track === 'port', buf = null, srgb = false) { // srgb: colours exactly as in the game (the port was tuned without it)
+  if (!buf) try { const r = await fetch('data/' + track + '.bin'); if (!r.ok) return null; buf = await r.arrayBuffer(); } catch (e) { return null; }
   const hl = new DataView(buf).getUint32(0, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hl))), base = 4 + hl;
   const mode = H.bounds.n && (night || !H.bounds.d) ? 'n' : 'd', bit = mode === 'd' ? 1 : 2, Bd = H.bounds[mode];
   const slice = (b, T) => new T(buf, base + b[0], b[1] / T.BYTES_PER_ELEMENT);
@@ -17,7 +17,7 @@ export async function loadScenery(track, night) {
     const url = URL.createObjectURL(new Blob([new Uint8Array(buf, base + t.b[0], t.b[1])], { type: 'image/webp' })), im = new Image(); im.src = url;
     try { await im.decode(); } catch (e) { return null; } URL.revokeObjectURL(url);
     const tx = new THREE.Texture(im); tx.wrapS = W[t.ws]; tx.wrapT = W[t.wt]; tx.flipY = !!t.flip;
-    if (t.near) tx.magFilter = THREE.NearestFilter; tx.anisotropy = 4; tx.needsUpdate = true; return tx;
+    if (t.near) tx.magFilter = THREE.NearestFilter; tx.anisotropy = 4; if (srgb) tx.colorSpace = THREE.SRGBColorSpace; tx.needsUpdate = true; return tx;
   }));
   const grads = new Map();
   const grad = (d) => { if (!d) return GRAD2; const k = d.join(); if (!grads.has(k)) { const g = new THREE.DataTexture(new Uint8Array(d), d.length, 1, THREE.RedFormat); g.minFilter = g.magFilter = THREE.NearestFilter; g.needsUpdate = true; grads.set(k, g); } return grads.get(k); };
@@ -36,14 +36,15 @@ export async function loadScenery(track, night) {
   // positions are Int16 inside the bounds (-32767..32767 = low..high): back to game metres here
   const root = new THREE.Group(), q = root;
   const deq = (b) => { const v = slice(b, Int16Array), f = new Float32Array(v.length), lo = [Bd.x0, Bd.y0, Bd.z0], sp = [Bd.x1 - Bd.x0, Bd.y1 - Bd.y0, Bd.z1 - Bd.z0];
-    for (let i = 0; i < v.length; i++) { const a = i % 3; f[i] = lo[a] + (v[i] / 32767 + 1) / 2 * sp[a]; } return raiseDoors(f); };
+    for (let i = 0; i < v.length; i++) { const a = i % 3; f[i] = lo[a] + (v[i] / 32767 + 1) / 2 * sp[a]; } return raise ? raiseDoors(f) : f; };
+  const LUT = new Uint16Array(256).map((_, i) => Math.round(65535 * (i / 255 <= 0.04045 ? i / 255 / 12.92 : ((i / 255 + 0.055) / 1.055) ** 2.4))), lin = (c) => Uint16Array.from(c, (v) => LUT[v]);
   let tris = 0;
   for (const g of H.groups) {
     if (!(g.m & bit)) continue;
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(deq(g.pos), 3));
     geo.setAttribute('normal', new THREE.BufferAttribute(slice(g.nor, Int8Array), 3, true));
-    geo.setAttribute('color', new THREE.BufferAttribute(slice(g.col, Uint8Array), 3, true));
+    geo.setAttribute('color', new THREE.BufferAttribute(srgb ? lin(slice(g.col, Uint8Array)) : slice(g.col, Uint8Array), 3, true));
     if (g.uv) geo.setAttribute('uv', new THREE.BufferAttribute(slice(g.uv, Float32Array), 2));
     geo.setIndex(new THREE.BufferAttribute(slice(g.idx, Uint16Array), 1));
     geo.computeBoundingSphere(); tris += g.idx[1] / 6;
